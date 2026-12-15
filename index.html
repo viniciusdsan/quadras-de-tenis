@@ -188,7 +188,7 @@ footer p{margin:0 0 6px}
     </div>
   </div>
 </section>
-<footer><div class="wrap"><p>Mapeamento da região de Campinas por @viniciusdsan. Demais quadras: © colaboradores do OpenStreetMap, dados sob licença ODbL (openstreetmap.org/copyright).</p><p>Cidades: IBGE (via geodata-br). Bairros: OpenStreetMap. A distância é em linha reta; use "Como chegar" para a rota. Mapa: © OpenStreetMap, © CARTO; satélite: © Esri.</p></div></footer>
+<footer><div class="wrap"><p>Mapeamento da região de Campinas por @viniciusdsan. Demais quadras: © colaboradores do OpenStreetMap, dados sob licença ODbL (openstreetmap.org/copyright).</p><p>Cidades: IBGE (via geodata-br). Bairros: OpenStreetMap. A distância é em linha reta; use "Como chegar" para a rota. Mapa: © OpenStreetMap; satélite: © Esri.</p></div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
@@ -304,8 +304,8 @@ async function init(){
   const cv=L.canvas({padding:.3});map.setMaxBounds([[-40,-80],[10,-25]]);
   const [mun,data]=await Promise.all([getJSON('cidades.json','cidades'),getJSON('quadras.json','quadras')]);const geo={mun};
   const cities=data.cidades;
-  const ruas=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:20,attribution:'© OpenStreetMap · © CARTO'});
-  const sat=L.layerGroup([L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagens © Esri'}),L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:20})]);
+  const ruas=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'Mapa © <a href="https://www.openstreetmap.org/copyright">colaboradores do OpenStreetMap</a>'});
+  const sat=L.layerGroup([L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagens © Esri'}),L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19})]);
   ruas.addTo(map);L.control.layers({'Mapa':ruas,'Satélite':sat},null,{position:'topright'}).addTo(map);
   items=data.q.map((r,id)=>{const s=r.slice(2,7);const c=cities[r[0]];const src=r[11];
     const it={id,city:c[0],uf:c[1],name:r[1]||(src!==1?'Local sem nome':s.reduce((a,b)=>a+b,0)>=3?'Complexo de tênis sem nome':'Quadra de tênis'),s,tot:s.reduce((a,b)=>a+b,0),t:r[7],f:r[8],lat:r[9],lng:r[10],src,d:0};
