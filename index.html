@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css">
 <style>
-:root{color-scheme:light dark;--navy:#14365e;--court:#2a5fa8;--ball:#d8f051;--clay:#b85a3a;--clay2:light-dark(#e9f0fa,#1a2c47);--bg:light-dark(#f2f5f9,#0c1626);--card:light-dark(#fff,#122139);--ink:light-dark(#0f1b2d,#e6edf7);--mute:light-dark(#55667d,#9fb2ca);--line:light-dark(#d9e2ed,#22344f);--sea:light-dark(#d3e3f2,#0a1628);--land:light-dark(#f7f9fc,#132238);--land2:light-dark(#e4edf8,#1b3150);--border:light-dark(#c6d3e3,#2d4364)}
+:root{color-scheme:light dark;--navy:#14365e;--court:#2b62b0;--ball:#d8f051;--clay:#c8602c;--grass:#3d7f2a;--grass2:#4f9636;--synth:#1f8a8a;--clay2:light-dark(#e9f0fa,#1a2c47);--bg:light-dark(#f2f5f9,#0c1626);--card:light-dark(#fff,#122139);--ink:light-dark(#0f1b2d,#e6edf7);--mute:light-dark(#55667d,#9fb2ca);--line:light-dark(#d9e2ed,#22344f);--sea:light-dark(#d3e3f2,#0a1628);--land:light-dark(#f7f9fc,#132238);--land2:light-dark(#e4edf8,#1b3150);--border:light-dark(#c6d3e3,#2d4364)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
@@ -32,8 +32,11 @@ button,input,select{font:inherit;color:inherit}
 .top nav{margin-inline-start:auto;display:flex;gap:2px;flex-wrap:wrap}
 .top nav a{text-decoration:none;font-weight:600;font-size:15px;padding:10px 12px;border-radius:4px}
 .top nav a:hover{background:rgba(255,255,255,.12)}
-.hero{position:relative;background:var(--court);color:#fff;overflow:hidden;border-bottom:2px solid #fff}
+.hero{position:relative;background:linear-gradient(90deg,var(--court) 0 56%,var(--grass) 56% 78%,var(--clay) 78% 100%);color:#fff;overflow:hidden;border-bottom:2px solid #fff}
 .hero svg.court{position:absolute;inset:0;width:100%;height:100%}
+.surf{position:absolute;bottom:0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:10px;height:44px;border:0;background:none;color:#fff;font:700 15px/1 Archivo,sans-serif;font-stretch:112%;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(255,255,255,.4);text-underline-offset:4px}
+.surf:hover{text-decoration-color:#fff}
+@media(max-width:900px){.hero{background:linear-gradient(180deg,var(--court) 0 70%,var(--grass) 70% 85%,var(--clay) 85% 100%)}.surf{display:none}}
 .hero .wrap{position:relative;padding-block:clamp(28px,5vw,56px)}
 .hero h1{font-size:clamp(34px,5.4vw,64px);max-width:15ch}
 .hero .sub{margin:12px 0 20px;max-width:54ch;font-size:17px;color:#dce8f7}
@@ -54,7 +57,7 @@ button,input,select{font:inherit;color:inherit}
 .rad button{border:1.5px solid rgba(255,255,255,.6);background:transparent;color:#fff;border-radius:999px;padding:5px 12px;min-height:36px;cursor:pointer;font-weight:600}
 .rad button[aria-pressed=true]{background:var(--ball);border-color:var(--ball);color:#0f1b2d}
 .x{background:none;border:0;text-decoration:underline;cursor:pointer;color:#fff;padding:0;margin-inline-start:auto}
-.score{position:absolute;right:max(20px,calc((100vw - 1240px)/2 + 20px));bottom:22px;text-align:end;font-size:14px;color:#dce8f7}
+.score{position:absolute;right:max(20px,calc((100vw - 1240px)/2 + 20px));top:24px;text-align:end;font-size:14px;color:#dce8f7}
 .score b{display:block;font:800 clamp(26px,3vw,36px)/1 Archivo,sans-serif;font-stretch:125%;color:#fff}
 @media(max-width:900px){.score{position:static;text-align:start;margin-top:22px}}
 </style>
@@ -77,6 +80,7 @@ button,input,select{font:inherit;color:inherit}
     <div class="qk" id="quick"><span>Experimente:</span><button type="button" data-c="Campinas|SP">Campinas</button><button type="button" data-c="São Paulo|SP">São Paulo</button><button type="button" data-c="Rio de Janeiro|RJ">Rio de Janeiro</button><button type="button" data-c="Belo Horizonte|MG">Belo Horizonte</button><button type="button" data-c="Curitiba|PR">Curitiba</button></div>
   </div>
   <div class="score" id="score"></div>
+  <button class="surf" type="button" data-s="1" style="left:0;width:56%;justify-content:flex-start;padding-left:max(20px,calc((100vw - 1240px)/2 + 20px))">Quadra rápida</button><button class="surf" type="button" data-s="3" style="left:56%;width:22%">Grama</button><button class="surf" type="button" data-s="0" style="left:78%;width:22%">Saibro</button>
 </section>
 
 <style>
@@ -90,14 +94,14 @@ button,input,select{font:inherit;color:inherit}
 .grp{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .grp b{width:100%;font-size:13px;color:var(--mute);font-weight:600}
 .chip{border:1px solid var(--border);background:var(--bg);border-radius:4px;padding:6px 11px;min-height:36px;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
-.chip i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.chip i{width:16px;height:16px;border-radius:3px;display:inline-block;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.7)}
 .chip[aria-pressed=false]{opacity:.45;text-decoration:line-through}
 .count{padding:10px 16px;font-size:14px;color:var(--mute);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}
 .count button{background:none;border:0;color:var(--clay);font-weight:600;cursor:pointer;padding:0}
 .list{overflow-y:auto;flex:1}
 .it{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:start;padding:11px 16px;border:0;border-bottom:1px solid var(--line);background:none;cursor:pointer}
 .it:hover{background:var(--clay2)}
-.it i{width:12px;height:12px;border-radius:50%}
+.it i{width:12px;height:12px;border-radius:3px}
 .it span{display:block;font-weight:600;line-height:1.25}
 .it small{color:var(--mute);font-size:13px}
 .it em{font-style:normal;text-align:end;font-family:Archivo,sans-serif;font-weight:700;font-size:20px;line-height:1.1}
@@ -106,7 +110,8 @@ button,input,select{font:inherit;color:inherit}
 .lbl{font:600 12px/1.1 Archivo,sans-serif;color:var(--mute);white-space:nowrap;text-shadow:0 0 3px var(--land),0 0 3px var(--land);pointer-events:none;transform:translate(-50%,-50%);width:max-content!important;height:auto!important}
 .lbl.on{color:var(--ink);font-weight:700;font-size:13px}
 .lbl.uf{font:800 18px/1 Archivo,sans-serif;font-stretch:125%;color:var(--court);opacity:.75}
-.cl{display:grid;place-items:center;border-radius:50%;background:#d8f051;color:#0f1b2d;font:700 15px/1 Archivo,sans-serif;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.cl{display:grid;place-items:center;border-radius:50%;color:#0f1b2d;padding:5px;background:#d8f051;}
+.cl span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#fff;font:700 15px/1 Archivo,sans-serif;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .pin{width:26px;height:26px;border-radius:50% 50% 50% 0;background:#14365e;transform:rotate(-45deg);border:3px solid var(--ball);box-shadow:0 2px 8px rgba(0,0,0,.35)}
 .leaflet-popup-content-wrapper{border-radius:14px;background:var(--card);color:var(--ink)}
 .leaflet-popup-tip{background:var(--card)}
@@ -116,6 +121,7 @@ button,input,select{font:inherit;color:inherit}
 .pp ul{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
 .pp li{padding:3px 9px;border-radius:999px;color:#fff;font-size:13px;font-weight:600}
 .pp a{display:inline-block;margin-inline-end:10px;font-weight:600;color:var(--clay)}
+.legend{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:8px 10px;display:grid;gap:4px;font-size:13px;box-shadow:0 2px 8px rgba(10,30,60,.18)}.legend span{display:flex;align-items:center;gap:8px}.legend i{width:14px;height:14px;border-radius:3px}
 .leaflet-bar a{background:var(--card);color:var(--ink);border-color:var(--line)}
 .leaflet-control-attribution{background:color-mix(in srgb,var(--card) 85%,transparent)!important;color:var(--mute)!important;font-size:11px}
 @media(max-width:860px){.app{grid-template-columns:1fr;height:auto}#map{height:58vh;min-height:360px}.side{border-inline-start:0;border-top:1px solid var(--line)}.list{max-height:60vh}.map-wrap{order:0}}
@@ -239,7 +245,7 @@ footer p{margin:0 0 6px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script>
 {
-const SF=[{n:'Saibro',c:'#b85a3a'},{n:'Rápida',c:'#2a5fa8'},{n:'Sintética',c:'#8a5cd6'},{n:'Grama',c:'#3f8f46'},{n:'Não informado',c:'#8a7f78'}];
+const SF=[{n:'Saibro',c:'#c8602c'},{n:'Rápida',c:'#2b62b0'},{n:'Sintética',c:'#1f8a8a'},{n:'Grama',c:'#3d7f2a'},{n:'Não informado',c:'#8794a6'}];
 const TY=['Público','Clube','Academia','Condomínio','Residência','Hotel / lazer','Outros','Privado (sem nome)'];
 const SRC=['Mapa do Vinicius','OpenStreetMap'];
 const RADS=[2,5,10,25,50];
@@ -358,7 +364,7 @@ async function init(){
     it.mk=L.circleMarker([it.lat,it.lng],{renderer:cv,radius:it.tot>=4?9:it.tot>=2?7:6,color:'#fff',weight:2,fillColor:SF[it.dm].c,fillOpacity:1}).bindPopup(()=>popup(it));it.mk._it=it;return it});
 
   cluster=L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:50,disableClusteringAtZoom:15,spiderfyOnMaxZoom:true,chunkedLoading:true,
-    iconCreateFunction:c=>{const n=c.getAllChildMarkers().reduce((a,m)=>a+(m._it.tot||1),0);const sz=n<10?34:n<50?42:n<300?52:n<1000?60:68;return L.divIcon({className:'',html:`<div class="cl" style="width:${sz}px;height:${sz}px">${n.toLocaleString('pt-BR')}</div>`,iconSize:[sz,sz]})}}).addTo(map);
+    iconCreateFunction:c=>{const ms=c.getAllChildMarkers();const w=[0,0,0,0,0];let n=0;ms.forEach(m=>{const it=m._it;n+=it.tot||1;if(it.tot)it.s.forEach((v,i)=>w[i]+=v);else w[4]+=1});const sz=n<10?34:n<50?42:n<300?52:n<1000?60:68;const T=w.reduce((a,b)=>a+b,0)||1;let acc=0;const st=w.map((v,i)=>{const a=acc;acc+=v/T*360;return `${SF[i].c} ${a.toFixed(1)}deg ${acc.toFixed(1)}deg`}).join(',');return L.divIcon({className:'',html:`<div class="cl" style="width:${sz}px;height:${sz}px;background:conic-gradient(${st})"><span>${n.toLocaleString('pt-BR')}</span></div>`,iconSize:[sz,sz]})}}).addTo(map);
 
   const ufs=[...new Set(items.map(i=>i.uf))].sort((a,b)=>(UFN[a]||a).localeCompare(UFN[b]||b,'pt'));
   $('uf').insertAdjacentHTML('beforeend',ufs.map(u=>`<option value="${u}">${esc(UFN[u]||u)}</option>`).join(''));
@@ -374,6 +380,7 @@ async function init(){
   const spMk=L.marker([SP.lat,SP.lng],{zIndexOffset:2000,icon:L.divIcon({className:'',html:'<div class="spm" style="width:44px;height:44px"><img src="actennis.jpg" alt="AC Tennis"></div>',iconSize:[44,44],iconAnchor:[22,22]})}).bindPopup(spHtml).addTo(map);
   document.querySelectorAll('.goSP').forEach(b=>b.addEventListener('click',()=>{$('adGo').click()}));
   $('adGo').addEventListener('click',()=>{if(innerWidth>860)$('mapa').scrollIntoView({behavior:'smooth'});if(innerWidth<=860)$('map').scrollIntoView({behavior:'smooth'});map.flyTo([SP.lat,SP.lng],16,{duration:1.2});map.once('moveend',()=>spMk.openPopup())});
+  const lgd=L.control({position:'bottomleft'});lgd.onAdd=()=>{const d=L.DomUtil.create('div','legend');d.innerHTML=SF.map(s=>`<span><i style="background:${s.c}"></i>${s.n}</span>`).join('');return d};lgd.addTo(map);
   const totQ=items.reduce((a,i)=>a+i.tot,0);$('score').innerHTML=`<b>${totQ.toLocaleString('pt-BR')} quadras</b>em ${new Set(items.map(i=>i.city+i.uf)).size.toLocaleString('pt-BR')} cidades dos ${new Set(items.map(i=>i.uf)).size} estados`;
   stats();render(false);
   $('loading').remove();
@@ -392,6 +399,7 @@ async function init(){
   document.addEventListener('click',e=>{if(!e.target.closest('.near'))$('sug').style.display='none'});
   $('geo').addEventListener('click',()=>{if(!navigator.geolocation){$('geo').textContent='Localização indisponível';return}$('geo').textContent='Localizando…';
     navigator.geolocation.getCurrentPosition(p=>{$('geo').textContent='Usar minha localização';choose({n:'Sua localização',kind:'g',c:'',uf:'',lat:p.coords.latitude,lon:p.coords.longitude})},()=>{$('geo').textContent='Não foi possível localizar'},{enableHighAccuracy:true,timeout:10000})});
+  document.querySelectorAll('.surf').forEach(b=>b.addEventListener('click',()=>{const k=+b.dataset.s;st.s.clear();st.s.add(k);document.querySelectorAll('#fs .chip').forEach(c=>c.setAttribute('aria-pressed',st.s.has(+c.dataset.i)));const dt=document.querySelector('.filters details');if(dt)dt.open=true;render(false);$('mapa').scrollIntoView({behavior:'smooth'})}));
   $('quick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!places.length)return;const [n,u]=b.dataset.c.split('|');const p=places.find(x=>x.kind==='c'&&x.n===n&&x.uf===u);if(p)choose(p)});
   $('rad').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.rad=+b.dataset.r;drawRad();render(true)});
   $('clearHere').addEventListener('click',()=>{st.here=null;st.rad=0;$('here').style.display='none';if(pinMk){pinMk.remove();pinMk=null}render(false)});
