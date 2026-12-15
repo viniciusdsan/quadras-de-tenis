@@ -122,7 +122,7 @@ button,input,select{font:inherit;color:inherit}
         <div class="grp" id="fo"><b>Fonte</b></div>
       </details>
     </div>
-    <a class="ad" href="#anuncie"><span class="tag">ANÚNCIO</span><span><b>Sua marca aqui</b><small>Fale com quem procura quadra perto de casa</small></span></a>
+    <div class="ad sp"><button type="button" id="adGo" class="adlogo" aria-label="Ver AC Tennis no mapa"><img src="actennis.jpg" alt="AC Tennis"></button><span><span class="tag">PATROCINADOR</span><b>AC Tennis</b><small>Encordoamentos · Swiss Park, Campinas</small><a href="https://www.instagram.com/ac_encordoamentos/">@ac_encordoamentos</a></span><a class="admore" href="#anuncie">Anuncie aqui</a></div>
     <div class="count"><span id="count"></span><button id="reset" type="button">Limpar filtros</button></div>
     <div class="list" id="list"></div>
   </aside>
@@ -174,6 +174,7 @@ footer p{margin:0 0 6px}
 </style>
 <style>
 .ad{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);background:repeating-linear-gradient(135deg,var(--clay2),var(--clay2) 10px,var(--card) 10px,var(--card) 20px);text-decoration:none}
+.ad.sp{background:var(--card);gap:14px}.adlogo{flex:none;width:64px;height:64px;border-radius:50%;overflow:hidden;border:2px solid var(--ball);padding:0;cursor:pointer;background:#fff}.adlogo img{width:100%;height:100%;object-fit:cover;display:block}.ad.sp a{display:block;color:var(--court);font-weight:600;font-size:14px}.ad.sp .tag{display:inline-block;margin-bottom:4px}.admore{margin-inline-start:auto;align-self:flex-start;font-size:12px!important;color:var(--mute)!important}.spm{border-radius:50%;border:3px solid #dbe84a;box-shadow:0 2px 10px rgba(0,0,0,.35);overflow:hidden;background:#fff}.spm img{width:100%;height:100%;object-fit:cover;display:block}
 .ad .tag{flex:none;font:700 11px/1 Barlow,sans-serif;background:var(--ink);color:var(--bg);padding:4px 7px;border-radius:6px}
 .ad b{display:block;font:700 19px/1.1 "Barlow Condensed",sans-serif}
 .ad small{color:var(--mute);font-size:13px}
@@ -353,6 +354,10 @@ async function init(){
   $('list').addEventListener('click',e=>{const b=e.target.closest('.it');if(!b)return;const it=items[+b.dataset.id];
     if(innerWidth<=860)$('map').scrollIntoView({behavior:'smooth'});
     cluster.zoomToShowLayer(it.mk,()=>it.mk.openPopup())});
+  const SP={lat:-22.97792,lng:-47.07192};
+  const spHtml=`<div class="pp"><img src="actennis.jpg" alt="" style="width:72px;height:72px;border-radius:50%;float:right;margin-left:10px"><h3>AC Tennis</h3><p>Encordoamentos · Patrocinador</p><p>Condomínio Geneve, Swiss Park, Campinas/SP</p><a href="https://www.instagram.com/ac_encordoamentos/">Instagram @ac_encordoamentos</a><br><a href="https://www.google.com/maps/dir/?api=1&destination=${SP.lat},${SP.lng}">Como chegar</a></div>`;
+  const spMk=L.marker([SP.lat,SP.lng],{zIndexOffset:2000,icon:L.divIcon({className:'',html:'<div class="spm" style="width:44px;height:44px"><img src="actennis.jpg" alt="AC Tennis"></div>',iconSize:[44,44],iconAnchor:[22,22]})}).bindPopup(spHtml).addTo(map);
+  $('adGo').addEventListener('click',()=>{if(innerWidth<=860)$('map').scrollIntoView({behavior:'smooth'});map.flyTo([SP.lat,SP.lng],16,{duration:1.2});map.once('moveend',()=>spMk.openPopup())});
   stats();render(false);
   $('loading').remove();
 
