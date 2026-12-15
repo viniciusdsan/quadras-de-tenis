@@ -41,7 +41,7 @@ button,input,select{font:inherit;color:inherit}
       <h1>Quadras de Tênis do Brasil</h1>
       <p>Digite seu bairro e encontre a quadra mais perto de você</p>
     </div>
-    <nav><a href="#mapa">Mapa</a><a href="#numeros">Números</a><a href="#brasil">Projeto</a></nav>
+    <nav><a href="#mapa">Mapa</a><a href="#anuncie">Anuncie</a><a href="#numeros">Números</a><a href="#brasil">Projeto</a></nav>
   </div>
 </header>
 
@@ -122,6 +122,7 @@ button,input,select{font:inherit;color:inherit}
         <div class="grp" id="fo"><b>Fonte</b></div>
       </details>
     </div>
+    <a class="ad" href="#anuncie"><span class="tag">ANÚNCIO</span><span><b>Sua marca aqui</b><small>Fale com quem procura quadra perto de casa</small></span></a>
     <div class="count"><span id="count"></span><button id="reset" type="button">Limpar filtros</button></div>
     <div class="list" id="list"></div>
   </aside>
@@ -171,6 +172,34 @@ button,input,select{font:inherit;color:inherit}
 footer{background:#1d1714;color:#bfb3aa;font-size:14px;padding:22px 0}
 footer p{margin:0 0 6px}
 </style>
+<style>
+.ad{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);background:repeating-linear-gradient(135deg,var(--clay2),var(--clay2) 10px,var(--card) 10px,var(--card) 20px);text-decoration:none}
+.ad .tag{flex:none;font:700 11px/1 Barlow,sans-serif;background:var(--ink);color:var(--bg);padding:4px 7px;border-radius:6px}
+.ad b{display:block;font:700 19px/1.1 "Barlow Condensed",sans-serif}
+.ad small{color:var(--mute);font-size:13px}
+.adband{background:var(--ink);color:var(--bg);padding:56px 0}
+.adband h2{font-size:clamp(32px,4.5vw,48px);margin-bottom:8px}
+.adband .lead{color:color-mix(in srgb,var(--bg) 75%,transparent);max-width:66ch;margin:0 0 28px}
+.fmts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.fmts div{border:1px solid color-mix(in srgb,var(--bg) 25%,transparent);border-radius:14px;padding:18px}
+.fmts h3{font-size:24px;margin-bottom:6px;color:var(--ball)}
+.fmts p{margin:0;font-size:15px;opacity:.9}
+.adcta{display:inline-block;margin-top:26px;background:var(--ball);color:#1d1714;font-weight:700;text-decoration:none;padding:14px 22px;border-radius:999px}
+</style>
+<section class="adband" id="anuncie">
+  <div class="wrap">
+    <h2>Anuncie para quem joga tênis</h2>
+    <p class="lead">Quem abre este mapa está procurando onde jogar. É o público certo para academias, clubes, lojas de raquete e encordoamento, professores, marcas de material esportivo e condomínios com quadra.</p>
+    <div class="fmts">
+      <div><h3>Banner no mapa</h3><p>Sua marca no espaço fixo ao lado da lista de quadras, visto em todas as buscas.</p></div>
+      <div><h3>Destaque na busca</h3><p>Sua academia ou clube aparece no topo quando alguém busca um bairro perto de você.</p></div>
+      <div><h3>Patrocínio de cidade</h3><p>Exclusividade de marca nas buscas de uma cidade ou região.</p></div>
+      <div><h3>Ficha completa</h3><p>Fotos, horários, preços e contato direto na página do seu local.</p></div>
+    </div>
+    <a class="adcta" href="https://www.instagram.com/viniciusdsan/">Quero anunciar — falar no Instagram</a>
+  </div>
+</section>
+
 <section class="road" id="brasil">
   <div class="wrap">
     <h2>O maior mapa de quadras de tênis do Brasil</h2>
