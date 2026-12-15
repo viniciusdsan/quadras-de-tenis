@@ -6,15 +6,15 @@
 <meta name="description" content="Mapa de quadras de tênis do Brasil: digite seu bairro e encontre a quadra mais perto de você.">
 <title>Quadras de Tênis do Brasil</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css">
 <style>
-:root{color-scheme:light dark;--clay:#c9532a;--clay2:light-dark(#f6e3d6,#3a1d12);--court:#1f5c99;--ball:#dbe84a;--bg:light-dark(#fbf7f2,#14110f);--card:light-dark(#fff,#1f1a17);--ink:light-dark(#1d1714,#f3ece6);--mute:light-dark(#6d625b,#b3a79e);--line:light-dark(#e6ddd4,#352d28);--sea:light-dark(#cfe3ee,#0f1c24);--land:light-dark(#f7f1e6,#221c18);--land2:light-dark(#fff1de,#30241b);--border:light-dark(#d8c9b6,#4a3c32)}
+:root{color-scheme:light dark;--navy:#14365e;--court:#2a5fa8;--ball:#d8f051;--clay:#b85a3a;--clay2:light-dark(#e9f0fa,#1a2c47);--bg:light-dark(#f2f5f9,#0c1626);--card:light-dark(#fff,#122139);--ink:light-dark(#0f1b2d,#e6edf7);--mute:light-dark(#55667d,#9fb2ca);--line:light-dark(#d9e2ed,#22344f);--sea:light-dark(#d3e3f2,#0a1628);--land:light-dark(#f7f9fc,#132238);--land2:light-dark(#e4edf8,#1b3150);--border:light-dark(#c6d3e3,#2d4364)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,sans-serif;font-stretch:125%;font-weight:800;line-height:1.02;margin:0;letter-spacing:-.01em}
 a{color:inherit}
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--ball);outline-offset:2px}
@@ -25,51 +25,71 @@ button,input,select{font:inherit;color:inherit}
 <body>
 
 <style>
-.top{background:var(--clay);color:#fff8f2}
-.top .wrap{display:flex;align-items:center;gap:16px;padding-block:14px;flex-wrap:wrap}
-.logo{width:44px;height:44px;flex:none}
-.top h1{font-size:clamp(28px,4.2vw,44px);font-weight:800}
-.top p{margin:0;opacity:.92;font-size:15px}
-.top nav{margin-inline-start:auto;display:flex;gap:6px;flex-wrap:wrap}
-.top nav a{text-decoration:none;font-weight:600;padding:10px 14px;border-radius:999px;background:rgba(255,255,255,.14)}
-.top nav a:hover{background:rgba(255,255,255,.26)}
+.top{background:var(--navy);color:#fff;border-bottom:2px solid #fff}
+.top .wrap{display:flex;align-items:center;gap:12px;padding-block:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:800 18px/1 Archivo,sans-serif;font-stretch:125%}
+.logo{width:30px;height:30px;flex:none}
+.top nav{margin-inline-start:auto;display:flex;gap:2px;flex-wrap:wrap}
+.top nav a{text-decoration:none;font-weight:600;font-size:15px;padding:10px 12px;border-radius:4px}
+.top nav a:hover{background:rgba(255,255,255,.12)}
+.hero{position:relative;background:var(--court);color:#fff;overflow:hidden;border-bottom:2px solid #fff}
+.hero svg.court{position:absolute;inset:0;width:100%;height:100%}
+.hero .wrap{position:relative;padding-block:clamp(28px,5vw,56px)}
+.hero h1{font-size:clamp(34px,5.4vw,64px);max-width:15ch}
+.hero .sub{margin:12px 0 20px;max-width:54ch;font-size:17px;color:#dce8f7}
+.near{position:relative;max-width:620px}
+.near input{width:100%;font-size:18px;padding:16px 18px;border-radius:6px;border:3px solid var(--ball);background:#fff;color:#0f1b2d;box-shadow:0 8px 0 rgba(10,30,60,.35)}
+.near input::placeholder{color:#6a7b92}
+.sug{position:absolute;left:0;right:0;top:62px;z-index:1000;background:var(--card);color:var(--ink);border:1px solid var(--border);border-radius:6px;box-shadow:0 14px 34px rgba(10,30,60,.3);overflow:hidden;display:none}
+.sug button{display:block;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:11px 14px;cursor:pointer;min-height:44px}
+.sug button:hover,.sug button[aria-selected=true]{background:var(--clay2)}
+.sug small{color:var(--mute);margin-inline-start:8px}
+.qk{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center}
+.qk span{font-size:14px;color:#dce8f7;margin-inline-end:4px}
+.qk button,.geo{border:1.5px solid rgba(255,255,255,.7);background:transparent;color:#fff;border-radius:999px;padding:7px 14px;min-height:38px;cursor:pointer;font-weight:600;font-size:14px}
+.qk button:hover,.geo:hover{background:rgba(255,255,255,.14)}
+.geo{border-color:var(--ball);color:var(--ball)}
+.here{display:none;font-size:15px;gap:10px;align-items:center;flex-wrap:wrap;background:var(--court);color:#fff;padding:12px 16px}
+.rad{display:flex;gap:6px;flex-wrap:wrap}
+.rad button{border:1.5px solid rgba(255,255,255,.6);background:transparent;color:#fff;border-radius:999px;padding:5px 12px;min-height:36px;cursor:pointer;font-weight:600}
+.rad button[aria-pressed=true]{background:var(--ball);border-color:var(--ball);color:#0f1b2d}
+.x{background:none;border:0;text-decoration:underline;cursor:pointer;color:#fff;padding:0;margin-inline-start:auto}
+.score{position:absolute;right:max(20px,calc((100vw - 1240px)/2 + 20px));bottom:22px;text-align:end;font-size:14px;color:#dce8f7}
+.score b{display:block;font:800 clamp(26px,3vw,36px)/1 Archivo,sans-serif;font-stretch:125%;color:#fff}
+@media(max-width:900px){.score{position:static;text-align:start;margin-top:22px}}
 </style>
 <header class="top">
   <div class="wrap">
-    <svg class="logo" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" fill="#dbe84a"/><path d="M6 10c9 5 9 19 0 24M38 10c-9 5-9 19 0 24" fill="none" stroke="#fff" stroke-width="3"/></svg>
-    <div>
-      <h1>Quadras de Tênis do Brasil</h1>
-      <p>Digite seu bairro e encontre a quadra mais perto de você</p>
-    </div>
-    <nav><a href="#mapa">Mapa</a><a href="#anuncie">Anuncie</a><a href="#numeros">Números</a><a href="#brasil">Projeto</a></nav>
+    <a class="brand" href="#"><svg class="logo" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" fill="#d8f051"/><path d="M6 10c9 5 9 19 0 24M38 10c-9 5-9 19 0 24" fill="none" stroke="#fff" stroke-width="3"/></svg>Quadras de Tênis do Brasil</a>
+    <nav><a href="#mapa">Mapa</a><a href="#numeros">Números</a><a href="#anuncie">Anuncie</a><a href="#brasil">Projeto</a></nav>
   </div>
 </header>
+<section class="hero" aria-label="Buscar quadras">
+  <svg class="court" viewBox="0 0 1200 460" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="3" opacity=".32"><rect x="60" y="40" width="1080" height="380"/><line x1="60" y1="88" x2="1140" y2="88"/><line x1="60" y1="372" x2="1140" y2="372"/><line x1="350" y1="88" x2="350" y2="372"/><line x1="850" y1="88" x2="850" y2="372"/><line x1="350" y1="230" x2="850" y2="230"/><line x1="60" y1="230" x2="74" y2="230"/><line x1="1126" y1="230" x2="1140" y2="230"/></g><line x1="600" y1="20" x2="600" y2="440" stroke="#fff" stroke-width="5" opacity=".5"/><line x1="600" y1="20" x2="600" y2="440" stroke="#0f1b2d" stroke-width="1" stroke-dasharray="2 6" opacity=".5"/></svg>
+  <div class="wrap">
+    <h1>Onde você quer jogar tênis?</h1>
+    <p class="sub">Digite seu bairro ou cidade e veja as quadras mais perto, com a distância e o caminho até lá.</p>
+    <div class="near">
+            <input id="where" type="search" autocomplete="off" placeholder="Ex.: Cambuí, Campinas" aria-label="Bairro ou cidade" aria-autocomplete="list" aria-controls="sug">
+      <div class="sug" id="sug" role="listbox"></div>
+      <button class="geo" id="geo" type="button">Usar minha localização</button>
+    </div>
+    <div class="qk" id="quick"><span>Experimente:</span><button type="button" data-c="Campinas|SP">Campinas</button><button type="button" data-c="São Paulo|SP">São Paulo</button><button type="button" data-c="Rio de Janeiro|RJ">Rio de Janeiro</button><button type="button" data-c="Belo Horizonte|MG">Belo Horizonte</button><button type="button" data-c="Curitiba|PR">Curitiba</button></div>
+  </div>
+  <div class="score" id="score"></div>
+</section>
 
 <style>
 .app{display:grid;grid-template-columns:minmax(0,1fr) 390px;height:min(82vh,820px);min-height:560px;border-bottom:1px solid var(--line)}
 #map{background:var(--sea);height:100%;font:inherit}
 .side{display:flex;flex-direction:column;border-inline-start:1px solid var(--line);background:var(--card);overflow:hidden}
-.near{padding:16px;background:var(--ball);color:#1d1714;position:relative}
-.near label{display:block;font:700 22px/1.1 "Barlow Condensed",sans-serif;margin-bottom:8px}
-.near input{width:100%;font-size:16px;padding:12px 14px;border-radius:12px;border:2px solid #1d1714;background:#fff;color:#1d1714}
-.sug{position:absolute;left:16px;right:16px;top:calc(100% - 8px);z-index:1000;background:var(--card);color:var(--ink);border:1px solid var(--border);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.2);overflow:hidden;display:none}
-.sug button{display:block;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:11px 14px;cursor:pointer;min-height:44px}
-.sug button:hover,.sug button[aria-selected=true]{background:var(--clay2)}
-.sug small{color:var(--mute);margin-inline-start:6px}
-.geo{margin-top:8px;background:#1d1714;color:var(--ball);border:0;border-radius:999px;padding:8px 14px;min-height:40px;font-weight:700;cursor:pointer}
-.here{display:none;margin-top:10px;font-size:15px;gap:8px;align-items:center;flex-wrap:wrap}
-.here b{font-weight:700}
-.rad{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.rad button{border:2px solid #1d1714;background:transparent;border-radius:999px;padding:5px 12px;min-height:36px;cursor:pointer;font-weight:600;color:#1d1714}
-.rad button[aria-pressed=true]{background:#1d1714;color:var(--ball)}
-.x{background:none;border:0;text-decoration:underline;cursor:pointer;color:#1d1714;padding:0;margin-inline-start:auto}
 .filters{padding:12px 16px;border-bottom:1px solid var(--line);display:grid;gap:10px}
 .filters details summary{cursor:pointer;font-weight:600;color:var(--mute);font-size:14px;min-height:32px;display:flex;align-items:center}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .filters input,.filters select{width:100%;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg)}
 .grp{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .grp b{width:100%;font-size:13px;color:var(--mute);font-weight:600}
-.chip{border:1px solid var(--border);background:var(--bg);border-radius:999px;padding:6px 11px;min-height:36px;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip{border:1px solid var(--border);background:var(--bg);border-radius:4px;padding:6px 11px;min-height:36px;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .chip i{width:11px;height:11px;border-radius:50%;display:inline-block}
 .chip[aria-pressed=false]{opacity:.45;text-decoration:line-through}
 .count{padding:10px 16px;font-size:14px;color:var(--mute);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}
@@ -80,17 +100,17 @@ button,input,select{font:inherit;color:inherit}
 .it i{width:12px;height:12px;border-radius:50%}
 .it span{display:block;font-weight:600;line-height:1.25}
 .it small{color:var(--mute);font-size:13px}
-.it em{font-style:normal;text-align:end;font-family:"Barlow Condensed";font-weight:700;font-size:20px;line-height:1.1}
-.it em small{display:block;font-family:Barlow;font-weight:500;font-size:12px}
+.it em{font-style:normal;text-align:end;font-family:Archivo,sans-serif;font-weight:700;font-size:20px;line-height:1.1}
+.it em small{display:block;font-family:Archivo,sans-serif;font-weight:500;font-size:12px}
 .loading{position:absolute;inset:0;display:grid;place-items:center;z-index:500;color:var(--mute);background:var(--sea)}
-.lbl{font:600 12px/1.1 Barlow,sans-serif;color:var(--mute);white-space:nowrap;text-shadow:0 0 3px var(--land),0 0 3px var(--land);pointer-events:none;transform:translate(-50%,-50%);width:max-content!important;height:auto!important}
+.lbl{font:600 12px/1.1 Archivo,sans-serif;color:var(--mute);white-space:nowrap;text-shadow:0 0 3px var(--land),0 0 3px var(--land);pointer-events:none;transform:translate(-50%,-50%);width:max-content!important;height:auto!important}
 .lbl.on{color:var(--ink);font-weight:700;font-size:13px}
-.lbl.uf{font:800 18px/1 "Barlow Condensed",sans-serif;color:var(--clay);opacity:.75}
-.cl{display:grid;place-items:center;border-radius:50%;background:#dbe84a;color:#1d1714;font:700 15px/1 "Barlow Condensed",sans-serif;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.25)}
-.pin{width:26px;height:26px;border-radius:50% 50% 50% 0;background:#1d1714;transform:rotate(-45deg);border:3px solid var(--ball);box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.lbl.uf{font:800 18px/1 Archivo,sans-serif;font-stretch:125%;color:var(--court);opacity:.75}
+.cl{display:grid;place-items:center;border-radius:50%;background:#d8f051;color:#0f1b2d;font:700 15px/1 Archivo,sans-serif;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.pin{width:26px;height:26px;border-radius:50% 50% 50% 0;background:#14365e;transform:rotate(-45deg);border:3px solid var(--ball);box-shadow:0 2px 8px rgba(0,0,0,.35)}
 .leaflet-popup-content-wrapper{border-radius:14px;background:var(--card);color:var(--ink)}
 .leaflet-popup-tip{background:var(--card)}
-.leaflet-popup-content{margin:14px 16px;font:15px/1.45 Barlow,sans-serif;min-width:220px}
+.leaflet-popup-content{margin:14px 16px;font:15px/1.45 Archivo,sans-serif;min-width:220px}
 .pp h3{font-size:22px;margin-bottom:2px}
 .pp p{margin:0 0 8px;color:var(--mute);font-size:14px}
 .pp ul{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
@@ -98,19 +118,13 @@ button,input,select{font:inherit;color:inherit}
 .pp a{display:inline-block;margin-inline-end:10px;font-weight:600;color:var(--clay)}
 .leaflet-bar a{background:var(--card);color:var(--ink);border-color:var(--line)}
 .leaflet-control-attribution{background:color-mix(in srgb,var(--card) 85%,transparent)!important;color:var(--mute)!important;font-size:11px}
-@media(max-width:860px){.app{grid-template-columns:1fr;height:auto}#map{height:58vh;min-height:360px}.side{border-inline-start:0;border-top:1px solid var(--line);order:-1;overflow:visible}.list{max-height:60vh}.map-wrap{order:0}}
+@media(max-width:860px){.app{grid-template-columns:1fr;height:auto}#map{height:58vh;min-height:360px}.side{border-inline-start:0;border-top:1px solid var(--line)}.list{max-height:60vh}.map-wrap{order:0}}
 </style>
 <section class="app" id="mapa" aria-label="Mapa de quadras">
   <div class="map-wrap" style="position:relative;height:100%"><div id="map"></div><div class="loading" id="loading">Carregando mapa…</div></div>
   <aside class="side">
-    <div class="near">
-      <label for="where">Onde você está?</label>
-      <input id="where" type="search" autocomplete="off" placeholder="Digite seu bairro ou cidade — ex.: Cambuí" aria-autocomplete="list" aria-controls="sug">
-      <div class="sug" id="sug" role="listbox"></div>
-      <button class="geo" id="geo" type="button">Usar minha localização</button>
-      <div class="here" id="here"><span>Perto de <b id="hereName"></b></span><button class="x" id="clearHere" type="button">limpar</button>
+    <div class="here" id="here"><span>Quadras perto de <b id="hereName"></b></span><button class="x" id="clearHere" type="button">limpar</button>
         <div class="rad" id="rad" style="width:100%"></div></div>
-    </div>
     <div class="filters">
       <div class="row2">
         <select id="uf" aria-label="Estado"><option value="">Todos os estados</option></select>
@@ -133,16 +147,16 @@ button,input,select{font:inherit;color:inherit}
 .nums h2,.road h2{font-size:clamp(32px,4.5vw,48px);margin-bottom:8px}
 .lead{color:var(--mute);max-width:66ch;margin:0 0 28px}
 .big{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;margin-bottom:36px}
-.big div{border-top:4px solid var(--clay);padding-top:10px}
-.big div:nth-child(2){border-color:var(--court)}.big div:nth-child(3){border-color:var(--ball)}.big div:nth-child(4){border-color:var(--mute)}
-.big strong{display:block;font:800 clamp(44px,6.5vw,72px)/1 "Barlow Condensed",sans-serif}
+.big div{border-top:3px solid var(--court);padding-top:10px}
+
+.big strong{display:block;font:800 clamp(44px,6.5vw,72px)/1 Archivo,sans-serif}
 .big span{color:var(--mute)}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:36px}
 .cols h3{font-size:24px;margin-bottom:12px}
 .bar{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3.4em;gap:10px;align-items:center;margin:7px 0;font-size:15px}
-.bar div{height:14px;border-radius:7px;background:var(--line);overflow:hidden}
-.bar div i{display:block;height:100%;border-radius:7px}
-.bar b{text-align:end;font-family:"Barlow Condensed";font-size:19px}
+.bar div{height:16px;border-radius:2px;background:var(--line);overflow:hidden;border-inline-start:2px solid var(--ink)}
+.bar div i{display:block;height:100%}
+.bar b{text-align:end;font-family:Archivo,sans-serif;font-size:19px}
 .bar button{all:unset;cursor:pointer;text-decoration:underline;text-decoration-color:var(--border);text-underline-offset:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 <section class="nums" id="numeros">
@@ -158,35 +172,35 @@ button,input,select{font:inherit;color:inherit}
 </section>
 
 <style>
-.road{background:var(--court);color:#eef4fb;padding:56px 0}
-.road .lead{color:#c9daee}
+.road{background:var(--bg);color:var(--ink);padding:56px 0}
+.road .lead{color:var(--mute)}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
-.steps div{background:rgba(255,255,255,.08);border-radius:14px;padding:18px;border:1px solid rgba(255,255,255,.14)}
-.steps div.done{background:var(--ball);color:#1d1714;border-color:transparent}
+.steps div{background:var(--card);border-radius:4px;padding:18px;border:1.5px solid var(--border)}
+.steps div.done{background:var(--court);color:#fff;border-color:var(--court)}
 .steps h3{font-size:24px;margin-bottom:6px}
 .steps p{margin:0;font-size:15px;opacity:.9}
 .steps small{display:block;font-weight:600;font-size:13px;margin-bottom:8px;opacity:.85}
 .cta{margin-top:28px;display:flex;flex-wrap:wrap;gap:12px}
-.cta a{background:#fff;color:var(--court);text-decoration:none;font-weight:700;padding:12px 18px;border-radius:999px}
-.cta a+a{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.5)}
-footer{background:#1d1714;color:#bfb3aa;font-size:14px;padding:22px 0}
+.cta a{background:var(--court);color:#fff;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:4px}
+.cta a+a{background:transparent;color:var(--court);border:2px solid var(--court)}
+footer{background:var(--navy);color:#b9c9de;font-size:14px;padding:22px 0}
 footer p{margin:0 0 6px}
 </style>
 <style>
 .ad{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);background:repeating-linear-gradient(135deg,var(--clay2),var(--clay2) 10px,var(--card) 10px,var(--card) 20px);text-decoration:none}
-.ad.sp{background:var(--card);gap:14px}.adlogo{flex:none;width:64px;height:64px;border-radius:50%;overflow:hidden;border:2px solid var(--ball);padding:0;cursor:pointer;background:#fff}.adlogo img{width:100%;height:100%;object-fit:cover;display:block}.ad.sp a{display:block;color:var(--court);font-weight:600;font-size:14px}.ad.sp .tag{display:inline-block;margin-bottom:4px}.admore{margin-inline-start:auto;align-self:flex-start;font-size:12px!important;color:var(--mute)!important}.spm{border-radius:50%;border:3px solid #dbe84a;box-shadow:0 2px 10px rgba(0,0,0,.35);overflow:hidden;background:#fff}.spm img{width:100%;height:100%;object-fit:cover;display:block}
-.ad .tag{flex:none;font:700 11px/1 Barlow,sans-serif;background:var(--ink);color:var(--bg);padding:4px 7px;border-radius:6px}
-.ad b{display:block;font:700 19px/1.1 "Barlow Condensed",sans-serif}
+.ad.sp{background:var(--card);gap:14px}.adlogo{flex:none;width:64px;height:64px;border-radius:50%;overflow:hidden;border:2px solid var(--ball);padding:0;cursor:pointer;background:#fff}.adlogo img{width:100%;height:100%;object-fit:cover;display:block}.ad.sp a{display:block;color:var(--court);font-weight:600;font-size:14px}.ad.sp .tag{display:inline-block;margin-bottom:4px}.admore{margin-inline-start:auto;align-self:flex-start;font-size:12px!important;color:var(--mute)!important}.spm{border-radius:50%;border:3px solid #d8f051;box-shadow:0 2px 10px rgba(0,0,0,.35);overflow:hidden;background:#fff}.spm img{width:100%;height:100%;object-fit:cover;display:block}
+.ad .tag{flex:none;font:700 11px/1 Archivo,sans-serif;background:var(--navy);color:#fff;padding:4px 7px;border-radius:6px}
+.ad b{display:block;font:700 19px/1.1 Archivo,sans-serif}
 .ad small{color:var(--mute);font-size:13px}
-.adband{background:#1d1714;color:#f3ece6;padding:56px 0}
+.adband{background:var(--navy);color:#eef3fa;padding:56px 0;border-top:2px solid #fff;border-bottom:2px solid #fff}
 .adband h2{font-size:clamp(32px,4.5vw,48px);margin-bottom:8px}
-.adband .lead{color:#c9bdb4;max-width:66ch;margin:0 0 28px}
+.adband .lead{color:#c3d3e8;max-width:66ch;margin:0 0 28px}
 .fmts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
-.fmts div{border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:18px}
+.fmts div{border:1.5px solid rgba(255,255,255,.45);border-radius:4px;padding:18px}
 .fmts h3{font-size:24px;margin-bottom:6px;color:var(--ball)}
 .fmts p{margin:0;font-size:15px;opacity:.9}
-.partner{display:flex;align-items:center;gap:14px;margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.2)}.partner button{flex:none;width:58px;height:58px;border-radius:50%;overflow:hidden;border:2px solid #dbe84a;padding:0;cursor:pointer;background:#fff}.partner img{width:100%;height:100%;object-fit:cover;display:block}.partner b{display:block;font:700 18px/1.1 "Barlow Condensed",sans-serif}.partner small{display:block;font-size:12px;opacity:.75}.partner a{color:#dbe84a;font-weight:600;font-size:14px}
-.adcta{display:inline-block;margin-top:26px;background:var(--ball);color:#1d1714;font-weight:700;text-decoration:none;padding:14px 22px;border-radius:999px}
+.partner{display:flex;align-items:center;gap:14px;margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.2)}.partner button{flex:none;width:58px;height:58px;border-radius:50%;overflow:hidden;border:2px solid #d8f051;padding:0;cursor:pointer;background:#fff}.partner img{width:100%;height:100%;object-fit:cover;display:block}.partner b{display:block;font:700 18px/1.1 Archivo,sans-serif}.partner small{display:block;font-size:12px;opacity:.75}.partner a{color:#d8f051;font-weight:600;font-size:14px}
+.adcta{display:inline-block;margin-top:26px;background:var(--ball);color:#0f1b2d;font-weight:700;text-decoration:none;padding:14px 22px;border-radius:999px}
 </style>
 <section class="adband" id="anuncie">
   <div class="wrap">
@@ -225,7 +239,7 @@ footer p{margin:0 0 6px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script>
 {
-const SF=[{n:'Saibro',c:'#c9532a'},{n:'Rápida',c:'#1f5c99'},{n:'Sintética',c:'#8a5cd6'},{n:'Grama',c:'#3f8f46'},{n:'Não informado',c:'#8a7f78'}];
+const SF=[{n:'Saibro',c:'#b85a3a'},{n:'Rápida',c:'#2a5fa8'},{n:'Sintética',c:'#8a5cd6'},{n:'Grama',c:'#3f8f46'},{n:'Não informado',c:'#8a7f78'}];
 const TY=['Público','Clube','Academia','Condomínio','Residência','Hotel / lazer','Outros','Privado (sem nome)'];
 const SRC=['Mapa do Vinicius','OpenStreetMap'];
 const RADS=[2,5,10,25,50];
@@ -325,7 +339,7 @@ function choose(p){
   if(pinMk)pinMk.remove();
   pinMk=L.marker([p.lat,p.lon],{icon:L.divIcon({className:'',html:'<div class="pin"></div>',iconSize:[26,26],iconAnchor:[13,30]}),keyboard:false,zIndexOffset:1000}).addTo(map).bindTooltip(st.here.name);
   render(true);
-  if(innerWidth<=860)$('map').scrollIntoView({behavior:'smooth'});
+  $('mapa').scrollIntoView({behavior:'smooth'});
 }
 function drawRad(){$('rad').innerHTML=[...RADS,0].map(r=>`<button type="button" data-r="${r}" aria-pressed="${st.rad===r}">${r?'até '+r+' km':'todas'}</button>`).join('')}
 
@@ -360,6 +374,7 @@ async function init(){
   const spMk=L.marker([SP.lat,SP.lng],{zIndexOffset:2000,icon:L.divIcon({className:'',html:'<div class="spm" style="width:44px;height:44px"><img src="actennis.jpg" alt="AC Tennis"></div>',iconSize:[44,44],iconAnchor:[22,22]})}).bindPopup(spHtml).addTo(map);
   document.querySelectorAll('.goSP').forEach(b=>b.addEventListener('click',()=>{$('adGo').click()}));
   $('adGo').addEventListener('click',()=>{if(innerWidth>860)$('mapa').scrollIntoView({behavior:'smooth'});if(innerWidth<=860)$('map').scrollIntoView({behavior:'smooth'});map.flyTo([SP.lat,SP.lng],16,{duration:1.2});map.once('moveend',()=>spMk.openPopup())});
+  const totQ=items.reduce((a,i)=>a+i.tot,0);$('score').innerHTML=`<b>${totQ.toLocaleString('pt-BR')} quadras</b>em ${new Set(items.map(i=>i.city+i.uf)).size.toLocaleString('pt-BR')} cidades dos ${new Set(items.map(i=>i.uf)).size} estados`;
   stats();render(false);
   $('loading').remove();
 
@@ -377,6 +392,7 @@ async function init(){
   document.addEventListener('click',e=>{if(!e.target.closest('.near'))$('sug').style.display='none'});
   $('geo').addEventListener('click',()=>{if(!navigator.geolocation){$('geo').textContent='Localização indisponível';return}$('geo').textContent='Localizando…';
     navigator.geolocation.getCurrentPosition(p=>{$('geo').textContent='Usar minha localização';choose({n:'Sua localização',kind:'g',c:'',uf:'',lat:p.coords.latitude,lon:p.coords.longitude})},()=>{$('geo').textContent='Não foi possível localizar'},{enableHighAccuracy:true,timeout:10000})});
+  $('quick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!places.length)return;const [n,u]=b.dataset.c.split('|');const p=places.find(x=>x.kind==='c'&&x.n===n&&x.uf===u);if(p)choose(p)});
   $('rad').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.rad=+b.dataset.r;drawRad();render(true)});
   $('clearHere').addEventListener('click',()=>{st.here=null;st.rad=0;$('here').style.display='none';if(pinMk){pinMk.remove();pinMk=null}render(false)});
 }
