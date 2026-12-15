@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Mapa de quadras de tênis do Brasil: digite seu bairro e encontre a quadra mais perto de você.">
+<title>Quadras de Tênis do Brasil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css">
+<style>
+:root{color-scheme:light dark;--clay:#c9532a;--clay2:light-dark(#f6e3d6,#3a1d12);--court:#1f5c99;--ball:#dbe84a;--bg:light-dark(#fbf7f2,#14110f);--card:light-dark(#fff,#1f1a17);--ink:light-dark(#1d1714,#f3ece6);--mute:light-dark(#6d625b,#b3a79e);--line:light-dark(#e6ddd4,#352d28);--sea:light-dark(#cfe3ee,#0f1c24);--land:light-dark(#f7f1e6,#221c18);--land2:light-dark(#fff1de,#30241b);--border:light-dark(#d8c9b6,#4a3c32)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--clay);color:#fff8f2}
+.top .wrap{display:flex;align-items:center;gap:16px;padding-block:14px;flex-wrap:wrap}
+.logo{width:44px;height:44px;flex:none}
+.top h1{font-size:clamp(28px,4.2vw,44px);font-weight:800}
+.top p{margin:0;opacity:.92;font-size:15px}
+.top nav{margin-inline-start:auto;display:flex;gap:6px;flex-wrap:wrap}
+.top nav a{text-decoration:none;font-weight:600;padding:10px 14px;border-radius:999px;background:rgba(255,255,255,.14)}
+.top nav a:hover{background:rgba(255,255,255,.26)}
+</style>
+<header class="top">
+  <div class="wrap">
+    <svg class="logo" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" fill="#dbe84a"/><path d="M6 10c9 5 9 19 0 24M38 10c-9 5-9 19 0 24" fill="none" stroke="#fff" stroke-width="3"/></svg>
+    <div>
+      <h1>Quadras de Tênis do Brasil</h1>
+      <p>Digite seu bairro e encontre a quadra mais perto de você</p>
+    </div>
+    <nav><a href="#mapa">Mapa</a><a href="#numeros">Números</a><a href="#brasil">Projeto</a></nav>
+  </div>
+</header>
+
+<style>
+.app{display:grid;grid-template-columns:minmax(0,1fr) 390px;height:min(82vh,820px);min-height:560px;border-bottom:1px solid var(--line)}
+#map{background:var(--sea);height:100%;font:inherit}
+.side{display:flex;flex-direction:column;border-inline-start:1px solid var(--line);background:var(--card);overflow:hidden}
+.near{padding:16px;background:var(--ball);color:#1d1714;position:relative}
+.near label{display:block;font:700 22px/1.1 "Barlow Condensed",sans-serif;margin-bottom:8px}
+.near input{width:100%;font-size:16px;padding:12px 14px;border-radius:12px;border:2px solid #1d1714;background:#fff;color:#1d1714}
+.sug{position:absolute;left:16px;right:16px;top:calc(100% - 8px);z-index:1000;background:var(--card);color:var(--ink);border:1px solid var(--border);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.2);overflow:hidden;display:none}
+.sug button{display:block;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:11px 14px;cursor:pointer;min-height:44px}
+.sug button:hover,.sug button[aria-selected=true]{background:var(--clay2)}
+.sug small{color:var(--mute);margin-inline-start:6px}
+.geo{margin-top:8px;background:#1d1714;color:var(--ball);border:0;border-radius:999px;padding:8px 14px;min-height:40px;font-weight:700;cursor:pointer}
+.here{display:none;margin-top:10px;font-size:15px;gap:8px;align-items:center;flex-wrap:wrap}
+.here b{font-weight:700}
+.rad{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.rad button{border:2px solid #1d1714;background:transparent;border-radius:999px;padding:5px 12px;min-height:36px;cursor:pointer;font-weight:600;color:#1d1714}
+.rad button[aria-pressed=true]{background:#1d1714;color:var(--ball)}
+.x{background:none;border:0;text-decoration:underline;cursor:pointer;color:#1d1714;padding:0;margin-inline-start:auto}
+.filters{padding:12px 16px;border-bottom:1px solid var(--line);display:grid;gap:10px}
+.filters details summary{cursor:pointer;font-weight:600;color:var(--mute);font-size:14px;min-height:32px;display:flex;align-items:center}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.filters input,.filters select{width:100%;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg)}
+.grp{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.grp b{width:100%;font-size:13px;color:var(--mute);font-weight:600}
+.chip{border:1px solid var(--border);background:var(--bg);border-radius:999px;padding:6px 11px;min-height:36px;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.chip[aria-pressed=false]{opacity:.45;text-decoration:line-through}
+.count{padding:10px 16px;font-size:14px;color:var(--mute);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}
+.count button{background:none;border:0;color:var(--clay);font-weight:600;cursor:pointer;padding:0}
+.list{overflow-y:auto;flex:1}
+.it{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:start;padding:11px 16px;border:0;border-bottom:1px solid var(--line);background:none;cursor:pointer}
+.it:hover{background:var(--clay2)}
+.it i{width:12px;height:12px;border-radius:50%}
+.it span{display:block;font-weight:600;line-height:1.25}
+.it small{color:var(--mute);font-size:13px}
+.it em{font-style:normal;text-align:end;font-family:"Barlow Condensed";font-weight:700;font-size:20px;line-height:1.1}
+.it em small{display:block;font-family:Barlow;font-weight:500;font-size:12px}
+.loading{position:absolute;inset:0;display:grid;place-items:center;z-index:500;color:var(--mute);background:var(--sea)}
+.lbl{font:600 12px/1.1 Barlow,sans-serif;color:var(--mute);white-space:nowrap;text-shadow:0 0 3px var(--land),0 0 3px var(--land);pointer-events:none;transform:translate(-50%,-50%);width:max-content!important;height:auto!important}
+.lbl.on{color:var(--ink);font-weight:700;font-size:13px}
+.lbl.uf{font:800 18px/1 "Barlow Condensed",sans-serif;color:var(--clay);opacity:.75}
+.cl{display:grid;place-items:center;border-radius:50%;background:#dbe84a;color:#1d1714;font:700 15px/1 "Barlow Condensed",sans-serif;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.pin{width:26px;height:26px;border-radius:50% 50% 50% 0;background:#1d1714;transform:rotate(-45deg);border:3px solid var(--ball);box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.leaflet-popup-content-wrapper{border-radius:14px;background:var(--card);color:var(--ink)}
+.leaflet-popup-tip{background:var(--card)}
+.leaflet-popup-content{margin:14px 16px;font:15px/1.45 Barlow,sans-serif;min-width:220px}
+.pp h3{font-size:22px;margin-bottom:2px}
+.pp p{margin:0 0 8px;color:var(--mute);font-size:14px}
+.pp ul{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.pp li{padding:3px 9px;border-radius:999px;color:#fff;font-size:13px;font-weight:600}
+.pp a{display:inline-block;margin-inline-end:10px;font-weight:600;color:var(--clay)}
+.leaflet-bar a{background:var(--card);color:var(--ink);border-color:var(--line)}
+.leaflet-control-attribution{background:color-mix(in srgb,var(--card) 85%,transparent)!important;color:var(--mute)!important;font-size:11px}
+@media(max-width:860px){.app{grid-template-columns:1fr;height:auto}#map{height:58vh;min-height:360px}.side{border-inline-start:0;border-top:1px solid var(--line);order:-1;overflow:visible}.list{max-height:60vh}.map-wrap{order:0}}
+</style>
+<section class="app" id="mapa" aria-label="Mapa de quadras">
+  <div class="map-wrap" style="position:relative;height:100%"><div id="map"></div><div class="loading" id="loading">Carregando mapa…</div></div>
+  <aside class="side">
+    <div class="near">
+      <label for="where">Onde você está?</label>
+      <input id="where" type="search" autocomplete="off" placeholder="Digite seu bairro ou cidade — ex.: Cambuí" aria-autocomplete="list" aria-controls="sug">
+      <div class="sug" id="sug" role="listbox"></div>
+      <button class="geo" id="geo" type="button">Usar minha localização</button>
+      <div class="here" id="here"><span>Perto de <b id="hereName"></b></span><button class="x" id="clearHere" type="button">limpar</button>
+        <div class="rad" id="rad" style="width:100%"></div></div>
+    </div>
+    <div class="filters">
+      <div class="row2">
+        <select id="uf" aria-label="Estado"><option value="">Todos os estados</option></select>
+        <input id="q" type="search" placeholder="Nome do local" aria-label="Buscar pelo nome">
+      </div>
+      <details><summary>Mais filtros: piso, tipo de local e fonte</summary>
+        <div class="grp" id="fs"><b>Piso</b></div>
+        <div class="grp" id="ft"><b>Tipo de local</b></div>
+        <div class="grp" id="fo"><b>Fonte</b></div>
+      </details>
+    </div>
+    <div class="count"><span id="count"></span><button id="reset" type="button">Limpar filtros</button></div>
+    <div class="list" id="list"></div>
+  </aside>
+</section>
+
+<style>
+.nums{padding:56px 0;background:var(--bg)}
+.nums h2,.road h2{font-size:clamp(32px,4.5vw,48px);margin-bottom:8px}
+.lead{color:var(--mute);max-width:66ch;margin:0 0 28px}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;margin-bottom:36px}
+.big div{border-top:4px solid var(--clay);padding-top:10px}
+.big div:nth-child(2){border-color:var(--court)}.big div:nth-child(3){border-color:var(--ball)}.big div:nth-child(4){border-color:var(--mute)}
+.big strong{display:block;font:800 clamp(44px,6.5vw,72px)/1 "Barlow Condensed",sans-serif}
+.big span{color:var(--mute)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:36px}
+.cols h3{font-size:24px;margin-bottom:12px}
+.bar{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3.4em;gap:10px;align-items:center;margin:7px 0;font-size:15px}
+.bar div{height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+.bar div i{display:block;height:100%;border-radius:7px}
+.bar b{text-align:end;font-family:"Barlow Condensed";font-size:19px}
+.bar button{all:unset;cursor:pointer;text-decoration:underline;text-decoration-color:var(--border);text-underline-offset:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+</style>
+<section class="nums" id="numeros">
+  <div class="wrap">
+    <h2>São Paulo tem quase metade das quadras mapeadas no país</h2>
+    <p class="lead">Base unificada: o mapeamento próprio da região de Campinas, conferido local por local, mais as quadras de tênis cadastradas no OpenStreetMap. Quando os dois marcam o mesmo lugar, vale o mapeamento próprio. Clique num estado para vê-lo no mapa.</p>
+    <div class="big" id="big"></div>
+    <div class="cols">
+      <div><h3>Quadras por estado</h3><div id="buf"></div></div>
+      <div><h3>Quadras por piso</h3><div id="bsurf"></div><h3 style="margin-top:28px">Locais por fonte</h3><div id="bsrc"></div></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.road{background:var(--court);color:#eef4fb;padding:56px 0}
+.road .lead{color:#c9daee}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.steps div{background:rgba(255,255,255,.08);border-radius:14px;padding:18px;border:1px solid rgba(255,255,255,.14)}
+.steps div.done{background:var(--ball);color:#1d1714;border-color:transparent}
+.steps h3{font-size:24px;margin-bottom:6px}
+.steps p{margin:0;font-size:15px;opacity:.9}
+.steps small{display:block;font-weight:600;font-size:13px;margin-bottom:8px;opacity:.85}
+.cta{margin-top:28px;display:flex;flex-wrap:wrap;gap:12px}
+.cta a{background:#fff;color:var(--court);text-decoration:none;font-weight:700;padding:12px 18px;border-radius:999px}
+.cta a+a{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.5)}
+footer{background:#1d1714;color:#bfb3aa;font-size:14px;padding:22px 0}
+footer p{margin:0 0 6px}
+</style>
+<section class="road" id="brasil">
+  <div class="wrap">
+    <h2>O maior mapa de quadras de tênis do Brasil</h2>
+    <p class="lead">Começou pela região de Campinas, marcada à mão, e agora cobre os 27 estados. Os próximos passos levam o mapa para um app.</p>
+    <div class="steps">
+      <div class="done"><small>Feito</small><h3>Mapeamento regional</h3><p>Centenas de locais da região de Campinas, com número de quadras e piso.</p></div>
+      <div class="done"><small>Feito</small><h3>Brasil inteiro</h3><p>Quadras do OpenStreetMap nos 27 estados, sem repetir as já mapeadas.</p></div>
+      <div class="done"><small>Agora</small><h3>Perto de você</h3><p>Digite o bairro e veja as quadras mais próximas, com a distância.</p></div>
+      <div><small>Próximo</small><h3>Comunidade</h3><p>Jogadores sugerem quadras, fotos, horários e preços.</p></div>
+      <div><small>Meta</small><h3>App nacional</h3><p>Reservas, parceiros para jogar e rota até a quadra.</p></div>
+    </div>
+    <div class="cta">
+      <a href="https://www.google.com/maps/d/viewer?mid=16WfWbEGzAXLHQJWvVNIkpAO6GgBgRnnI">Ver o mapa original</a>
+      <a href="https://www.instagram.com/viniciusdsan/">@viniciusdsan</a>
+    </div>
+  </div>
+</section>
+<footer><div class="wrap"><p>Mapeamento da região de Campinas por @viniciusdsan. Demais quadras: © colaboradores do OpenStreetMap, dados sob licença ODbL (openstreetmap.org/copyright).</p><p>Cidades: IBGE (via geodata-br). Bairros: OpenStreetMap. A distância é em linha reta; use "Como chegar" para a rota. Mapa: © OpenStreetMap, © CARTO; satélite: © Esri.</p></div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
+<script>
+{
+const SF=[{n:'Saibro',c:'#c9532a'},{n:'Rápida',c:'#1f5c99'},{n:'Sintética',c:'#8a5cd6'},{n:'Grama',c:'#3f8f46'},{n:'Não informado',c:'#8a7f78'}];
+const TY=['Público','Clube','Academia','Condomínio','Residência','Hotel / lazer','Outros','Privado (sem nome)'];
+const SRC=['Mapa do Vinicius','OpenStreetMap'];
+const RADS=[2,5,10,25,50];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const $=id=>document.getElementById(id);
+const km=(a,b,c,d)=>{const R=6371,r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return Math.sqrt(x*x+y*y)*R};
+const fk=d=>d<1?Math.round(d*1000)+' m':d.toFixed(d<10?1:0).replace('.',',')+' km';
+const st={q:'',uf:'',s:new Set([0,1,2,3,4]),t:new Set([0,1,2,3,4,5,6,7]),o:new Set([0,1]),here:null,rad:0};
+let items=[],map,cluster,places=[],pinMk=null;
+
+async function getJSON(u,label,opt){
+  const r=await fetch(u);if(!r.ok){if(opt)return null;throw new Error(u)}
+  const rd=r.body.getReader();let got=0,parts=[];
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;if(label)$('loading').textContent=`Carregando ${label}… ${(got/1024/1024).toFixed(1)} MB`;}
+  return JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()));
+}
+function cssColor(v){const p=document.createElement('i');p.style.color=`var(${v})`;document.body.appendChild(p);const c=getComputedStyle(p).color;p.remove();return c}
+function dom(it){let m=-1,k=4;it.s.forEach((v,i)=>{if(i<4&&v>m&&v>0){m=v;k=i}});return k}
+function surfs(it){const a=[];it.s.forEach((v,i)=>{if(v>0)a.push(i)});return a.length?a:[4]}
+function srcs(it){return it.src===2?[0,1]:[it.src]}
+
+function popup(it){
+  const chips=it.s.map((v,i)=>v>0?`<li style="background:${SF[i].c}">${v} ${esc(SF[i].n.toLowerCase())}</li>`:'').join('')||'<li style="background:#8a7f78">quantidade não informada</li>';
+  const ll=`${it.lat},${it.lng}`;
+  const d=st.here?` · ${fk(km(st.here.lat,st.here.lon,it.lat,it.lng))} de você`:'';
+  const src=it.src===1?'OpenStreetMap':it.src===2?'Mapa do Vinicius + OpenStreetMap':'Mapa do Vinicius';
+  return `<div class="pp"><h3>${esc(it.name)}</h3><p>${esc(it.city)}/${it.uf} · ${TY[it.t]}${d}${it.f&1?' · abandonada':''}${it.f&2?' · tem quadra coberta':''}${it.f&4?' · quadra poliesportiva':''}</p><ul>${chips}</ul><a href="https://www.google.com/maps/search/?api=1&query=${ll}">Abrir no Google Maps</a><a href="https://www.google.com/maps/dir/?api=1&destination=${ll}">Como chegar</a><a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${ll}">Street View</a><p style="margin:8px 0 0;font-size:12px">Fonte: ${src}</p></div>`;
+}
+
+function pass(it){
+  if(st.uf&&it.uf!==st.uf)return false;
+  if(!st.t.has(it.t))return false;
+  if(!surfs(it).some(i=>st.s.has(i)))return false;
+  if(!srcs(it).some(i=>st.o.has(i)))return false;
+  if(st.q&&!it.key.includes(st.q))return false;
+  if(st.here&&st.rad&&it.d>st.rad)return false;
+  return true;
+}
+
+function render(fit){
+  const f=items.filter(pass);
+  cluster.clearLayers();cluster.addLayers(f.map(i=>i.mk));
+  const nq=f.reduce((a,i)=>a+i.tot,0);
+  $('count').textContent=`${f.length.toLocaleString('pt-BR')} locais · ${nq.toLocaleString('pt-BR')} quadras`+(st.here&&st.rad?` em até ${st.rad} km`:'');
+  const top=[...f].sort(st.here?(a,b)=>a.d-b.d:(a,b)=>b.tot-a.tot||a.name.localeCompare(b.name)).slice(0,200);
+  $('list').innerHTML=top.map(i=>`<button class="it" type="button" data-id="${i.id}"><i style="background:${SF[i.dm].c}"></i><div><span>${esc(i.name)}</span><small>${esc(i.city)}/${i.uf} · ${TY[i.t]}</small></div><em>${st.here?fk(i.d)+`<small>${i.tot||'?'} quadra${i.tot===1?'':'s'}</small>`:(i.tot||'–')}</em></button>`).join('')+(f.length>200?`<p style="padding:12px 16px;color:var(--mute);font-size:14px;margin:0">Mostrando ${st.here?'os 200 mais próximos':'os 200 maiores'}. Refine a busca para ver os demais.</p>`:'')+(!f.length?`<p style="padding:16px;color:var(--mute);margin:0">Nenhuma quadra com esses filtros${st.here&&st.rad?'. Tente um raio maior.':'.'}</p>`:'');
+  if(fit){
+    if(st.here){const near=[...f].sort((a,b)=>a.d-b.d).slice(0,12);const pts=[[st.here.lat,st.here.lon],...near.map(i=>[i.lat,i.lng])];map.fitBounds(L.latLngBounds(pts).pad(.2),{maxZoom:15})}
+    else if(f.length)map.fitBounds(L.latLngBounds(f.map(i=>[i.lat,i.lng])).pad(.1),{maxZoom:15});
+  }
+}
+
+function chips(el,arr,set,dot){
+  el.insertAdjacentHTML('beforeend',arr.map((x,i)=>`<button class="chip" type="button" aria-pressed="true" data-i="${i}">${dot?`<i style="background:${x.c}"></i>`:''}${esc(dot?x.n:x)}</button>`).join(''));
+  el.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const i=+b.dataset.i;
+    if(set.has(i)&&set.size===arr.length){set.clear();set.add(i)}else if(set.has(i)){set.delete(i);if(!set.size)arr.forEach((_,j)=>set.add(j))}else set.add(i);
+    el.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',set.has(+c.dataset.i)));render(false)});
+}
+function bars(el,rows,max,click){
+  el.innerHTML=rows.map(r=>`<div class="bar">${click?`<button type="button" data-k="${esc(r.k||r.n)}">${esc(r.n)}</button>`:`<span>${esc(r.n)}</span>`}<div><i style="width:${(r.v/max*100).toFixed(1)}%;background:${r.c||'var(--clay)'}"></i></div><b>${r.v.toLocaleString('pt-BR')}</b></div>`).join('');
+}
+const UFN={AC:'Acre',AL:'Alagoas',AP:'Amapá',AM:'Amazonas',BA:'Bahia',CE:'Ceará',DF:'Distrito Federal',ES:'Espírito Santo',GO:'Goiás',MA:'Maranhão',MT:'Mato Grosso',MS:'Mato Grosso do Sul',MG:'Minas Gerais',PA:'Pará',PB:'Paraíba',PR:'Paraná',PE:'Pernambuco',PI:'Piauí',RJ:'Rio de Janeiro',RN:'Rio Grande do Norte',RS:'Rio Grande do Sul',RO:'Rondônia',RR:'Roraima',SC:'Santa Catarina',SP:'São Paulo',SE:'Sergipe',TO:'Tocantins'};
+
+function stats(){
+  const tot=items.reduce((a,i)=>a+i.tot,0);const cs=new Set(items.map(i=>i.city+i.uf)).size;const us=new Set(items.map(i=>i.uf)).size;
+  $('big').innerHTML=[[tot,'quadras'],[items.length,'locais'],[cs,'cidades'],[us,'estados']].map(([v,l])=>`<div><strong>${v.toLocaleString('pt-BR')}</strong><span>${l}</span></div>`).join('');
+  const bu={};items.forEach(i=>bu[i.uf]=(bu[i.uf]||0)+i.tot);
+  const ru=Object.entries(bu).sort((a,b)=>b[1]-a[1]).slice(0,15).map(([k,v])=>({k,n:UFN[k]||k,v}));
+  bars($('buf'),ru,ru[0].v,true);
+  const bs=SF.map((s,k)=>({n:s.n,c:s.c,v:items.reduce((a,i)=>a+(i.s[k]||0),0)})).filter(r=>r.v);
+  bars($('bsurf'),bs,Math.max(...bs.map(r=>r.v)));
+  const bo=[{n:'Só no mapa do Vinicius',v:items.filter(i=>i.src===0).length,c:'var(--clay)'},{n:'Nos dois',v:items.filter(i=>i.src===2).length,c:'var(--ball)'},{n:'Só no OpenStreetMap',v:items.filter(i=>i.src===1).length,c:'var(--court)'}];
+  bars($('bsrc'),bo,Math.max(...bo.map(r=>r.v)));
+  $('buf').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('uf').value=b.dataset.k;st.uf=b.dataset.k;render(true);$('mapa').scrollIntoView({behavior:'smooth'})});
+}
+
+// ---- busca por bairro
+let sugs=[],sel=-1;
+function suggest(v){
+  const q=norm(v.trim());const box=$('sug');
+  if(q.length<2){box.style.display='none';sugs=[];return}
+  const a=[],b=[];
+  for(const p of places){const k=p.k;if(k.startsWith(q))a.push(p);else if(b.length<40&&k.includes(' '+q))b.push(p);if(a.length>=60)break}
+  a.sort((x,y)=>x.r-y.r||x.n.length-y.n.length);
+  sugs=[...a,...b].slice(0,8);sel=-1;
+  box.innerHTML=sugs.length?sugs.map((p,i)=>`<button type="button" role="option" data-i="${i}">${esc(p.n)}<small>${p.kind==='c'?'cidade · '+p.uf:esc(p.c)+'/'+p.uf}</small></button>`).join(''):'<p style="margin:0;padding:12px 14px;color:var(--mute)">Não achei esse lugar. Tente o nome da cidade.</p>';
+  box.style.display='block';
+}
+function choose(p){
+  $('sug').style.display='none';$('where').value='';
+  st.here={lat:p.lat,lon:p.lon,name:p.kind==='g'?'você':p.kind==='c'?`${p.n}/${p.uf}`:`${p.n}, ${p.c}/${p.uf}`};
+  items.forEach(i=>i.d=km(p.lat,p.lon,i.lat,i.lng));
+  const base=items.filter(i=>{const r=st.rad;st.rad=0;const ok=pass(i);st.rad=r;return ok});
+  st.rad=RADS.find(r=>base.filter(i=>i.d<=r).length>=8)||0;
+  $('hereName').textContent=st.here.name;$('here').style.display='flex';drawRad();
+  if(pinMk)pinMk.remove();
+  pinMk=L.marker([p.lat,p.lon],{icon:L.divIcon({className:'',html:'<div class="pin"></div>',iconSize:[26,26],iconAnchor:[13,30]}),keyboard:false,zIndexOffset:1000}).addTo(map).bindTooltip(st.here.name);
+  render(true);
+  if(innerWidth<=860)$('map').scrollIntoView({behavior:'smooth'});
+}
+function drawRad(){$('rad').innerHTML=[...RADS,0].map(r=>`<button type="button" data-r="${r}" aria-pressed="${st.rad===r}">${r?'até '+r+' km':'todas'}</button>`).join('')}
+
+async function init(){
+  map=L.map('map',{zoomSnap:.5,minZoom:4,maxZoom:18}).setView([-15.5,-51],4);
+  map.attributionControl.setPrefix(false).addAttribution('Quadras: © colaboradores do OpenStreetMap (ODbL) e mapeamento próprio');
+  const cv=L.canvas({padding:.3});map.setMaxBounds([[-40,-80],[10,-25]]);
+  const [mun,data]=await Promise.all([getJSON('cidades.json','cidades'),getJSON('quadras.json','quadras')]);const geo={mun};
+  const cities=data.cidades;
+  const ruas=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:20,attribution:'© OpenStreetMap · © CARTO'});
+  const sat=L.layerGroup([L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagens © Esri'}),L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:20})]);
+  ruas.addTo(map);L.control.layers({'Mapa':ruas,'Satélite':sat},null,{position:'topright'}).addTo(map);
+  items=data.q.map((r,id)=>{const s=r.slice(2,7);const c=cities[r[0]];const src=r[11];
+    const it={id,city:c[0],uf:c[1],name:r[1]||(src!==1?'Local sem nome':s.reduce((a,b)=>a+b,0)>=3?'Complexo de tênis sem nome':'Quadra de tênis'),s,tot:s.reduce((a,b)=>a+b,0),t:r[7],f:r[8],lat:r[9],lng:r[10],src,d:0};
+    it.dm=dom(it);it.key=norm(it.name+' '+it.city);
+    it.mk=L.circleMarker([it.lat,it.lng],{renderer:cv,radius:it.tot>=4?9:it.tot>=2?7:6,color:'#fff',weight:2,fillColor:SF[it.dm].c,fillOpacity:1}).bindPopup(()=>popup(it));it.mk._it=it;return it});
+
+  cluster=L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:50,disableClusteringAtZoom:15,spiderfyOnMaxZoom:true,chunkedLoading:true,
+    iconCreateFunction:c=>{const n=c.getAllChildMarkers().reduce((a,m)=>a+(m._it.tot||1),0);const sz=n<10?34:n<50?42:n<300?52:n<1000?60:68;return L.divIcon({className:'',html:`<div class="cl" style="width:${sz}px;height:${sz}px">${n.toLocaleString('pt-BR')}</div>`,iconSize:[sz,sz]})}}).addTo(map);
+
+  const ufs=[...new Set(items.map(i=>i.uf))].sort((a,b)=>(UFN[a]||a).localeCompare(UFN[b]||b,'pt'));
+  $('uf').insertAdjacentHTML('beforeend',ufs.map(u=>`<option value="${u}">${esc(UFN[u]||u)}</option>`).join(''));
+  chips($('fs'),SF,st.s,true);chips($('ft'),TY,st.t,false);chips($('fo'),SRC,st.o,false);
+  let tm;$('q').addEventListener('input',e=>{clearTimeout(tm);tm=setTimeout(()=>{st.q=norm(e.target.value.trim());render(!!st.q&&!st.here)},200)});
+  $('uf').addEventListener('change',e=>{st.uf=e.target.value;render(!st.here)});
+  $('reset').addEventListener('click',()=>{st.q='';st.uf='';$('q').value='';$('uf').value='';[0,1,2,3,4].forEach(i=>st.s.add(i));TY.forEach((_,i)=>st.t.add(i));[0,1].forEach(i=>st.o.add(i));document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed','true'));render(!!st.here);if(!st.here)map.setView([-15.5,-51],4)});
+  $('list').addEventListener('click',e=>{const b=e.target.closest('.it');if(!b)return;const it=items[+b.dataset.id];
+    if(innerWidth<=860)$('map').scrollIntoView({behavior:'smooth'});
+    cluster.zoomToShowLayer(it.mk,()=>it.mk.openPopup())});
+  stats();render(false);
+  $('loading').remove();
+
+  // lugares: cidades (sempre) + bairros do OpenStreetMap (arquivo opcional)
+  places=mun.map(m=>({n:m[0],kind:'c',c:m[0],uf:m[1],lat:m[3],lon:m[2],r:0}));
+  const lg=await getJSON('lugares.json',null,true).catch(()=>null);
+  if(lg)lg.forEach(p=>places.push({n:p[0],kind:'b',c:p[1],uf:p[2],lat:p[3],lon:p[4],r:1}));
+  places.forEach(p=>p.k=norm(p.n)+' '+norm(p.c));
+  const w=$('where');
+  w.addEventListener('input',()=>suggest(w.value));
+  w.addEventListener('keydown',e=>{const bs=$('sug').querySelectorAll('button');if(!bs.length)return;
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=(sel+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length;bs.forEach((b,i)=>b.setAttribute('aria-selected',i===sel))}
+    else if(e.key==='Enter'){e.preventDefault();choose(sugs[Math.max(sel,0)])}else if(e.key==='Escape')$('sug').style.display='none'});
+  $('sug').addEventListener('click',e=>{const b=e.target.closest('button');if(b)choose(sugs[+b.dataset.i])});
+  document.addEventListener('click',e=>{if(!e.target.closest('.near'))$('sug').style.display='none'});
+  $('geo').addEventListener('click',()=>{if(!navigator.geolocation){$('geo').textContent='Localização indisponível';return}$('geo').textContent='Localizando…';
+    navigator.geolocation.getCurrentPosition(p=>{$('geo').textContent='Usar minha localização';choose({n:'Sua localização',kind:'g',c:'',uf:'',lat:p.coords.latitude,lon:p.coords.longitude})},()=>{$('geo').textContent='Não foi possível localizar'},{enableHighAccuracy:true,timeout:10000})});
+  $('rad').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.rad=+b.dataset.r;drawRad();render(true)});
+  $('clearHere').addEventListener('click',()=>{st.here=null;st.rad=0;$('here').style.display='none';if(pinMk){pinMk.remove();pinMk=null}render(false)});
+}
+init().catch(e=>{const l=$('loading');if(l)l.textContent='Não foi possível carregar o mapa.';console.error(e)});
+}
+</script>
+</body>
+</html>
