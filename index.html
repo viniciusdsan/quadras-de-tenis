@@ -178,13 +178,14 @@ footer p{margin:0 0 6px}
 .ad .tag{flex:none;font:700 11px/1 Barlow,sans-serif;background:var(--ink);color:var(--bg);padding:4px 7px;border-radius:6px}
 .ad b{display:block;font:700 19px/1.1 "Barlow Condensed",sans-serif}
 .ad small{color:var(--mute);font-size:13px}
-.adband{background:var(--ink);color:var(--bg);padding:56px 0}
+.adband{background:#1d1714;color:#f3ece6;padding:56px 0}
 .adband h2{font-size:clamp(32px,4.5vw,48px);margin-bottom:8px}
-.adband .lead{color:color-mix(in srgb,var(--bg) 75%,transparent);max-width:66ch;margin:0 0 28px}
+.adband .lead{color:#c9bdb4;max-width:66ch;margin:0 0 28px}
 .fmts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
-.fmts div{border:1px solid color-mix(in srgb,var(--bg) 25%,transparent);border-radius:14px;padding:18px}
+.fmts div{border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:18px}
 .fmts h3{font-size:24px;margin-bottom:6px;color:var(--ball)}
 .fmts p{margin:0;font-size:15px;opacity:.9}
+.partner{display:flex;align-items:center;gap:14px;margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.2)}.partner button{flex:none;width:58px;height:58px;border-radius:50%;overflow:hidden;border:2px solid #dbe84a;padding:0;cursor:pointer;background:#fff}.partner img{width:100%;height:100%;object-fit:cover;display:block}.partner b{display:block;font:700 18px/1.1 "Barlow Condensed",sans-serif}.partner small{display:block;font-size:12px;opacity:.75}.partner a{color:#dbe84a;font-weight:600;font-size:14px}
 .adcta{display:inline-block;margin-top:26px;background:var(--ball);color:#1d1714;font-weight:700;text-decoration:none;padding:14px 22px;border-radius:999px}
 </style>
 <section class="adband" id="anuncie">
@@ -192,7 +193,7 @@ footer p{margin:0 0 6px}
     <h2>Anuncie para quem joga tênis</h2>
     <p class="lead">Quem abre este mapa está procurando onde jogar. É o público certo para academias, clubes, lojas de raquete e encordoamento, professores, marcas de material esportivo e condomínios com quadra.</p>
     <div class="fmts">
-      <div><h3>Banner no mapa</h3><p>Sua marca no espaço fixo ao lado da lista de quadras, visto em todas as buscas.</p></div>
+      <div><h3>Banner no mapa</h3><p>Sua marca no espaço fixo ao lado da lista de quadras, visto em todas as buscas.</p><div class="partner"><button type="button" class="goSP" aria-label="Ver AC Tennis no mapa"><img src="actennis.jpg" alt="AC Tennis"></button><span><small>Anunciante atual</small><b>AC Tennis</b><a href="https://www.instagram.com/ac_encordoamentos/">@ac_encordoamentos</a></span></div></div>
       <div><h3>Destaque na busca</h3><p>Sua academia ou clube aparece no topo quando alguém busca um bairro perto de você.</p></div>
       <div><h3>Patrocínio de cidade</h3><p>Exclusividade de marca nas buscas de uma cidade ou região.</p></div>
       <div><h3>Ficha completa</h3><p>Fotos, horários, preços e contato direto na página do seu local.</p></div>
@@ -357,7 +358,8 @@ async function init(){
   const SP={lat:-22.97792,lng:-47.07192};
   const spHtml=`<div class="pp"><img src="actennis.jpg" alt="" style="width:72px;height:72px;border-radius:50%;float:right;margin-left:10px"><h3>AC Tennis</h3><p>Encordoamentos · Patrocinador</p><p>Condomínio Geneve, Swiss Park, Campinas/SP</p><a href="https://www.instagram.com/ac_encordoamentos/">Instagram @ac_encordoamentos</a><br><a href="https://www.google.com/maps/dir/?api=1&destination=${SP.lat},${SP.lng}">Como chegar</a></div>`;
   const spMk=L.marker([SP.lat,SP.lng],{zIndexOffset:2000,icon:L.divIcon({className:'',html:'<div class="spm" style="width:44px;height:44px"><img src="actennis.jpg" alt="AC Tennis"></div>',iconSize:[44,44],iconAnchor:[22,22]})}).bindPopup(spHtml).addTo(map);
-  $('adGo').addEventListener('click',()=>{if(innerWidth<=860)$('map').scrollIntoView({behavior:'smooth'});map.flyTo([SP.lat,SP.lng],16,{duration:1.2});map.once('moveend',()=>spMk.openPopup())});
+  document.querySelectorAll('.goSP').forEach(b=>b.addEventListener('click',()=>{$('adGo').click()}));
+  $('adGo').addEventListener('click',()=>{if(innerWidth>860)$('mapa').scrollIntoView({behavior:'smooth'});if(innerWidth<=860)$('map').scrollIntoView({behavior:'smooth'});map.flyTo([SP.lat,SP.lng],16,{duration:1.2});map.once('moveend',()=>spMk.openPopup())});
   stats();render(false);
   $('loading').remove();
 
