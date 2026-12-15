@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#14365e"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Quadras">
 <meta name="description" content="Mapa de quadras de tênis do Brasil: digite seu bairro e encontre a quadra mais perto de você.">
 <title>Quadras de Tênis do Brasil</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -64,7 +65,7 @@ button,input,select{font:inherit;color:inherit}
 <header class="top">
   <div class="wrap">
     <a class="brand" href="#"><svg class="logo" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" fill="#d8f051"/><path d="M6 10c9 5 9 19 0 24M38 10c-9 5-9 19 0 24" fill="none" stroke="#fff" stroke-width="3"/></svg>Quadras de Tênis do Brasil</a>
-    <nav><a href="#mapa">Mapa</a><a href="#numeros">Números</a><a href="#anuncie">Anuncie</a><a href="#brasil">Projeto</a></nav>
+    <nav><a href="#mapa">Mapa</a><a href="cidades/">Cidades</a><a href="#professores">Professores</a><a href="#anuncie">Anuncie</a><a href="#brasil">Projeto</a><button type="button" id="install" class="inst" hidden>Instalar app</button></nav>
   </div>
 </header>
 <section class="hero" aria-label="Buscar quadras">
@@ -127,7 +128,7 @@ button,input,select{font:inherit;color:inherit}
 @media(max-width:860px){.app{grid-template-columns:1fr;height:auto}#map{height:58vh;min-height:360px}.side{border-inline-start:0;border-top:1px solid var(--line)}.list{max-height:60vh}.map-wrap{order:0}}
 </style>
 <section class="app" id="mapa" aria-label="Mapa de quadras">
-  <div class="map-wrap" style="position:relative;height:100%"><div id="map"></div><div class="loading" id="loading">Carregando mapa…</div></div>
+  <div class="map-wrap" style="position:relative;height:100%"><div id="map"></div><div class="pickbar">Toque no mapa onde fica a quadra</div><div class="loading" id="loading">Carregando mapa…</div></div>
   <aside class="side">
     <div class="here" id="here"><span>Quadras perto de <b id="hereName"></b></span><button class="x" id="clearHere" type="button">limpar</button>
         <div class="rad" id="rad" style="width:100%"></div></div>
@@ -143,6 +144,8 @@ button,input,select{font:inherit;color:inherit}
       </details>
     </div>
     <div class="ad sp"><button type="button" id="adGo" class="adlogo" aria-label="Ver AC Tennis no mapa"><img src="actennis.jpg" alt="AC Tennis"></button><span><span class="tag">PATROCINADOR</span><b>AC Tennis</b><small>Encordoamentos · Swiss Park, Campinas</small><a href="https://www.instagram.com/ac_encordoamentos/">@ac_encordoamentos</a></span><a class="admore" href="#anuncie">Anuncie aqui</a></div>
+    <div class="profs" id="profs" hidden></div>
+    <div class="sugbar"><span>Conhece uma quadra que não está no mapa?</span><button type="button" id="openSug">Sugerir quadra</button></div>
     <div class="count"><span id="count"></span><button id="reset" type="button">Limpar filtros</button></div>
     <div class="list" id="list"></div>
   </aside>
@@ -171,7 +174,7 @@ button,input,select{font:inherit;color:inherit}
     <p class="lead">Base unificada: o mapeamento próprio da região de Campinas, conferido local por local, mais as quadras de tênis cadastradas no OpenStreetMap. Quando os dois marcam o mesmo lugar, vale o mapeamento próprio. Clique num estado para vê-lo no mapa.</p>
     <div class="big" id="big"></div>
     <div class="cols">
-      <div><h3>Quadras por estado</h3><div id="buf"></div></div>
+      <div><h3>Quadras por estado <a href="cidades/" style="font-size:15px;font-weight:600;color:var(--court);font-stretch:100%">ver por cidade</a></h3><div id="buf"></div></div>
       <div><h3>Quadras por piso</h3><div id="bsurf"></div><h3 style="margin-top:28px">Locais por fonte</h3><div id="bsrc"></div></div>
     </div>
   </div>
@@ -208,6 +211,64 @@ footer p{margin:0 0 6px}
 .partner{display:flex;align-items:center;gap:14px;margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.2)}.partner button{flex:none;width:58px;height:58px;border-radius:50%;overflow:hidden;border:2px solid #d8f051;padding:0;cursor:pointer;background:#fff}.partner img{width:100%;height:100%;object-fit:cover;display:block}.partner b{display:block;font:700 18px/1.1 Archivo,sans-serif}.partner small{display:block;font-size:12px;opacity:.75}.partner a{color:#d8f051;font-weight:600;font-size:14px}
 .adcta{display:inline-block;margin-top:26px;background:var(--ball);color:#0f1b2d;font-weight:700;text-decoration:none;padding:14px 22px;border-radius:999px}
 </style>
+<style>
+.profs{border-bottom:1px solid var(--line);padding:12px 16px;background:var(--card)}
+.profs h3{font-size:19px;margin-bottom:8px}
+.pc{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.pc:first-of-type{border-top:0}
+.pav{width:44px;height:44px;border-radius:50%;background:var(--ball);color:#0f1b2d;display:grid;place-items:center;font:800 18px/1 Archivo,sans-serif;overflow:hidden}
+.pav img{width:100%;height:100%;object-fit:cover}
+.pc b{display:block;line-height:1.2}
+.pc small{display:block;color:var(--mute);font-size:13px}
+.pc a{font-weight:600;font-size:14px;color:var(--court);margin-inline-end:10px}
+.profs .empty{font-size:14px;color:var(--mute);margin:0}
+.profs button,.profband button{border:1.5px solid var(--court);color:var(--court);background:transparent;border-radius:4px;padding:6px 10px;font-weight:700;cursor:pointer;margin-top:6px}
+.pmk{width:30px;height:30px;border-radius:50%;background:var(--ball);border:2px solid #14365e;display:grid;place-items:center;font:800 13px/1 Archivo,sans-serif;color:#14365e;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.profband{padding:56px 0;background:var(--bg)}
+.profband h2{font-size:clamp(32px,4.5vw,48px);margin-bottom:8px}
+.profband .cols2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;margin-top:20px}
+.profband .cols2 div{border-top:3px solid var(--court);padding-top:10px}
+.profband .cols2 h3{font-size:21px;margin-bottom:4px}
+.profband .cols2 p{margin:0;color:var(--mute)}
+.profband .big2{background:var(--court);color:#fff;border-color:var(--court);padding:12px 18px;font-size:16px;margin-top:24px}
+dialog#pf{border:0;border-radius:6px;padding:0;width:min(560px,94vw);background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(10,30,60,.4)}
+dialog#pf::backdrop{background:rgba(10,25,45,.55)}
+#pf form{padding:20px;display:grid;gap:12px}#pf h2{font-size:26px}
+#pf label{display:grid;gap:4px;font-size:14px;font-weight:600}
+#pf input,#pf textarea,#pf select{font-size:16px;padding:10px 12px;border-radius:4px;border:1px solid var(--border);background:var(--bg);color:var(--ink);font-weight:400}
+#pf .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+#pf .acts{display:flex;gap:10px;justify-content:flex-end}
+#pf .acts button,#pf .loc button{border-radius:4px;padding:10px 16px;font-weight:700;cursor:pointer;border:1.5px solid var(--court);background:transparent;color:var(--court)}
+#pf .acts button[type=submit]{background:var(--court);color:#fff}
+#pf .loc{font-size:14px;color:var(--mute);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+</style>
+<section class="profband" id="professores">
+  <div class="wrap">
+    <h2>Professores de tênis perto de você</h2>
+    <p class="lead">Informe onde você está, no topo da página, e veja quais professores atendem a sua região, onde dão aula e como falar com eles.</p>
+    <div class="cols2">
+      <div><h3>Para quem quer aprender</h3><p>A lista ao lado do mapa mostra os professores que atendem o lugar que você buscou, do mais perto para o mais longe.</p></div>
+      <div><h3>Para professores</h3><p>Cadastre-se de graça: diga onde dá aula e até quantos quilômetros atende. Seu perfil aparece depois de uma revisão.</p></div>
+    </div>
+    <button type="button" class="big2" id="openProf">Sou professor, quero me cadastrar</button>
+    <p id="profCount" style="color:var(--mute);margin:12px 0 0"></p>
+  </div>
+</section>
+<dialog id="pf"><form method="dialog" id="pff">
+  <h2>Cadastro de professor</h2>
+  <p style="margin:0;color:var(--mute);font-size:15px">Seu perfil aparece no site depois de revisado. Os contatos que você informar ficam visíveis para os alunos.</p>
+  <label>Seu nome<input name="nome" maxlength="100" required></label>
+  <div class="g2"><label>WhatsApp<input name="whatsapp" maxlength="30" inputmode="tel" placeholder="(19) 99999-9999"></label><label>Instagram<input name="instagram" maxlength="100" placeholder="@seuperfil"></label></div>
+  <div class="g2"><label>Cidade<input name="cidade" maxlength="80" required></label><label>Estado<input name="uf" maxlength="2" required pattern="[A-Za-z]{2}" placeholder="SP"></label></div>
+  <label>Onde você dá aula<input name="locais" maxlength="400" placeholder="Ex.: Clube X, Condomínio Y, quadras do Taquaral"></label>
+  <div class="g2"><label>Atende até (km)<select name="raio_km"><option>3</option><option>5</option><option selected>10</option><option>20</option><option>30</option><option>50</option></select></label><label>Preço da aula<input name="preco" maxlength="80" placeholder="Ex.: R$ 120/hora"></label></div>
+  <label>Níveis<input name="niveis" maxlength="120" placeholder="Iniciante, intermediário, avançado, crianças"></label>
+  <label>Sobre você<textarea name="sobre" rows="3" maxlength="600" placeholder="Experiência, certificações, metodologia"></textarea></label>
+  <div class="loc"><span id="pfloc">Ponto central de atendimento: centro do mapa atual</span><button type="button" id="pfpick">Marcar no mapa</button></div>
+  <p class="msg" id="pfmsg" role="status" style="font-weight:600;margin:0"></p>
+  <div class="acts"><button type="button" id="pfx">Cancelar</button><button type="submit" id="pfs">Enviar cadastro</button></div>
+</form></dialog>
+
 <section class="adband" id="anuncie">
   <div class="wrap">
     <h2>Anuncie para quem joga tênis</h2>
@@ -239,6 +300,48 @@ footer p{margin:0 0 6px}
     </div>
   </div>
 </section>
+<style>
+.inst{border:1.5px solid var(--ball);color:var(--ball);background:transparent;border-radius:4px;padding:8px 12px;font-weight:700;cursor:pointer;margin-inline-start:6px}
+.sugbar{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--line);font-size:14px;color:var(--mute)}
+.sugbar button,.pp .fix{border:1.5px solid var(--court);color:var(--court);background:transparent;border-radius:4px;padding:7px 12px;font-weight:700;cursor:pointer;min-height:38px;flex:none}
+.pp .fix{min-height:32px;padding:4px 10px;margin-top:8px;font-size:13px}
+.ficha{margin:6px 0 10px;padding:8px 10px;border-radius:4px;background:var(--clay2);font-size:14px;display:grid;gap:3px}
+.ficha img{width:100%;max-height:140px;object-fit:cover;border-radius:4px;margin-bottom:4px}
+.ficha b{font-weight:700}
+.badge{display:inline-block;background:var(--ball);color:#0f1b2d;font-size:11px;font-weight:800;padding:2px 6px;border-radius:3px;margin-inline-start:6px;vertical-align:middle}
+dialog#fm{border:0;border-radius:6px;padding:0;width:min(560px,94vw);background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(10,30,60,.4)}
+dialog#fm::backdrop{background:rgba(10,25,45,.55)}
+#fm form{padding:20px;display:grid;gap:12px}
+#fm h2{font-size:26px}
+#fm label{display:grid;gap:4px;font-size:14px;font-weight:600}
+#fm input,#fm select,#fm textarea{font-size:16px;padding:10px 12px;border-radius:4px;border:1px solid var(--border);background:var(--bg);color:var(--ink);font-weight:400}
+#fm .g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#fm .g2{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:8px}
+#fm .loc{font-size:14px;color:var(--mute);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#fm .acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+#fm .acts button,#fm .loc button{border-radius:4px;padding:10px 16px;font-weight:700;cursor:pointer;border:1.5px solid var(--court);background:transparent;color:var(--court)}
+#fm .acts button[type=submit]{background:var(--court);color:#fff}
+#fm .msg{font-size:15px;font-weight:600}
+.picking #map{cursor:crosshair}
+.pickbar{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:900;background:var(--navy);color:#fff;padding:10px 14px;border-radius:4px;font-weight:600;display:none}
+.picking .pickbar{display:block}
+@media(max-width:600px){#fm .g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<dialog id="fm"><form method="dialog" id="fmf">
+  <h2 id="fmt">Sugerir quadra</h2>
+  <p id="fmd" style="margin:0;color:var(--mute);font-size:15px">Sua sugestão passa por uma revisão antes de aparecer no mapa.</p>
+  <input type="hidden" name="tipo"><input type="hidden" name="local_ref">
+  <label>Nome do local<input name="nome" maxlength="120" required placeholder="Ex.: Clube de Campo, Condomínio Jardim das Flores"></label>
+  <div class="g2"><label>Cidade<input name="cidade" maxlength="80" required></label><label>Estado<input name="uf" maxlength="2" required pattern="[A-Za-z]{2}" placeholder="SP"></label></div>
+  <fieldset style="border:0;padding:0;margin:0"><legend style="font-size:14px;font-weight:600;margin-bottom:4px">Quantas quadras de cada piso?</legend>
+  <div class="g4"><label>Saibro<input name="saibro" type="number" min="0" max="60" value="0"></label><label>Rápida<input name="rapida" type="number" min="0" max="60" value="0"></label><label>Sintética<input name="sintetica" type="number" min="0" max="60" value="0"></label><label>Grama<input name="grama" type="number" min="0" max="60" value="0"></label></div></fieldset>
+  <label>Tipo de local<select name="tipo_local"><option value="0">Público</option><option value="1">Clube</option><option value="2">Academia</option><option value="3">Condomínio</option><option value="4">Residência</option><option value="5">Hotel / lazer</option><option value="6" selected>Outros</option></select></label>
+  <div class="loc"><span id="fmloc">Localização: centro do mapa atual</span><button type="button" id="fmpick">Marcar no mapa</button></div>
+  <label><span id="fmml">Observações</span><textarea name="mensagem" rows="3" maxlength="1000" placeholder="Horários, se é aberta ao público, preço…"></textarea></label>
+  <label>Seu contato (opcional)<input name="contato" maxlength="120" placeholder="Instagram, e-mail ou WhatsApp"></label>
+  <p class="msg" id="fmmsg" role="status"></p>
+  <div class="acts"><button type="button" id="fmx">Cancelar</button><button type="submit" id="fms">Enviar sugestão</button></div>
+</form></dialog>
 <footer><div class="wrap"><p>Mapeamento da região de Campinas por @viniciusdsan. Demais quadras: © colaboradores do OpenStreetMap, dados sob licença ODbL (openstreetmap.org/copyright).</p><p>Cidades: IBGE (via geodata-br). Bairros: OpenStreetMap. A distância é em linha reta; use "Como chegar" para a rota. Mapa: © OpenStreetMap; satélite: © Esri.</p></div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -247,14 +350,20 @@ footer p{margin:0 0 6px}
 {
 const SF=[{n:'Saibro',c:'#c8602c'},{n:'Rápida',c:'#2b62b0'},{n:'Sintética',c:'#1f8a8a'},{n:'Grama',c:'#3d7f2a'},{n:'Não informado',c:'#8794a6'}];
 const TY=['Público','Clube','Academia','Condomínio','Residência','Hotel / lazer','Outros','Privado (sem nome)'];
-const SRC=['Mapa do Vinicius','OpenStreetMap'];
+const SRC=['Mapa do Vinicius','OpenStreetMap','Comunidade e IA'];
+const SBU='https://imrsfeuuahmcuueybojh.supabase.co',SBK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImltcnNmZXV1YWhtY3V1ZXlib2poIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNjA4NTcsImV4cCI6MjExMjkzNjg1N30.nELOF6M2zNV1ji4r0KUyU6YPcI79I-8D7UwT15569PE';
+const sbf=(path,o={})=>fetch(SBU+path,{...o,headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json',...(o.headers||{})}});
+const isAdm=(()=>{try{return !!localStorage.getItem('qadmin')}catch(e){return false}})();
+const ev=(tipo,ref)=>{if(isAdm)return;try{sbf('/rest/v1/eventos',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({tipo,ref:ref?String(ref).slice(0,120):null}),keepalive:true}).catch(()=>{})}catch(e){}};
+const rk=it=>it.lat.toFixed(4)+','+it.lng.toFixed(4);
+let FICHA={},PROFS=[];
 const RADS=[2,5,10,25,50];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const $=id=>document.getElementById(id);
 const km=(a,b,c,d)=>{const R=6371,r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return Math.sqrt(x*x+y*y)*R};
 const fk=d=>d<1?Math.round(d*1000)+' m':d.toFixed(d<10?1:0).replace('.',',')+' km';
-const st={q:'',uf:'',s:new Set([0,1,2,3,4]),t:new Set([0,1,2,3,4,5,6,7]),o:new Set([0,1]),here:null,rad:0};
+const st={q:'',uf:'',s:new Set([0,1,2,3,4]),t:new Set([0,1,2,3,4,5,6,7]),o:new Set([0,1,2]),here:null,rad:0};
 let items=[],map,cluster,places=[],pinMk=null;
 
 async function getJSON(u,label,opt){
@@ -266,14 +375,15 @@ async function getJSON(u,label,opt){
 function cssColor(v){const p=document.createElement('i');p.style.color=`var(${v})`;document.body.appendChild(p);const c=getComputedStyle(p).color;p.remove();return c}
 function dom(it){let m=-1,k=4;it.s.forEach((v,i)=>{if(i<4&&v>m&&v>0){m=v;k=i}});return k}
 function surfs(it){const a=[];it.s.forEach((v,i)=>{if(v>0)a.push(i)});return a.length?a:[4]}
-function srcs(it){return it.src===2?[0,1]:[it.src]}
+function srcs(it){return it.src===2?[0,1]:it.src===3?[2]:[it.src]}
 
 function popup(it){
   const chips=it.s.map((v,i)=>v>0?`<li style="background:${SF[i].c}">${v} ${esc(SF[i].n.toLowerCase())}</li>`:'').join('')||'<li style="background:#8a7f78">quantidade não informada</li>';
   const ll=`${it.lat},${it.lng}`;
   const d=st.here?` · ${fk(km(st.here.lat,st.here.lon,it.lat,it.lng))} de você`:'';
-  const src=it.src===1?'OpenStreetMap':it.src===2?'Mapa do Vinicius + OpenStreetMap':'Mapa do Vinicius';
-  return `<div class="pp"><h3>${esc(it.name)}</h3><p>${esc(it.city)}/${it.uf} · ${TY[it.t]}${d}${it.f&1?' · abandonada':''}${it.f&2?' · tem quadra coberta':''}${it.f&4?' · quadra poliesportiva':''}</p><ul>${chips}</ul><a href="https://www.google.com/maps/search/?api=1&query=${ll}">Abrir no Google Maps</a><a href="https://www.google.com/maps/dir/?api=1&destination=${ll}">Como chegar</a><a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${ll}">Street View</a><p style="margin:8px 0 0;font-size:12px">Fonte: ${src}</p></div>`;
+  const src=it.src===1?'OpenStreetMap':it.src===2?'Mapa do Vinicius + OpenStreetMap':it.src===3?(it.orig==='ia'?'detectada por IA em imagem de satélite e revisada':'sugestão da comunidade, revisada'):'Mapa do Vinicius';
+  const fc=FICHA[rk(it)];const fic=fc?`<div class="ficha">${fc.foto_url&&/^https:\/\//.test(fc.foto_url)?`<img src="${esc(fc.foto_url)}" alt="" loading="lazy">`:''}${fc.aberta_publico===true?'<span><b>Aberta ao público</b></span>':fc.aberta_publico===false?'<span>Só para sócios ou moradores</span>':''}${fc.horarios?`<span><b>Horários:</b> ${esc(fc.horarios)}</span>`:''}${fc.preco_hora?`<span><b>Preço:</b> ${esc(fc.preco_hora)}</span>`:''}${fc.telefone?`<span><b>Telefone:</b> ${esc(fc.telefone)}</span>`:''}${fc.instagram?`<span><a href="https://www.instagram.com/${esc(fc.instagram.replace(/^@/,'').replace(/^https?:\/\/(www\.)?instagram\.com\//,'').replace(/\/$/,''))}/">Instagram ${esc(fc.instagram.startsWith('@')?fc.instagram:'@'+fc.instagram.replace(/^https?:\/\/(www\.)?instagram\.com\//,'').replace(/\/$/,''))}</a></span>`:''}${fc.site&&/^https?:\/\//.test(fc.site)?`<span><a href="${esc(fc.site)}">Site</a></span>`:''}</div>`:'';
+  return `<div class="pp"><h3>${esc(it.name)}${fc&&fc.destaque?'<span class="badge">Parceiro</span>':''}</h3><p>${esc(it.city)}/${it.uf} · ${TY[it.t]}${d}${it.f&1?' · abandonada':''}${it.f&2?' · tem quadra coberta':''}${it.f&4?' · quadra poliesportiva':''}</p><ul>${chips}</ul>${fic}<a href="https://www.google.com/maps/search/?api=1&query=${ll}">Abrir no Google Maps</a><a href="https://www.google.com/maps/dir/?api=1&destination=${ll}">Como chegar</a><a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${ll}">Street View</a><p style="margin:8px 0 0;font-size:12px">Fonte: ${src}</p><button type="button" class="fix" data-fix="${it.id}">Corrigir informação</button></div>`;
 }
 
 function pass(it){
@@ -286,7 +396,10 @@ function pass(it){
   return true;
 }
 
-function render(fit){
+function renderProfs(){const el=$('profs');if(!st.here){el.hidden=true;return}
+  const near=PROFS.map(p=>({p,d:km(st.here.lat,st.here.lon,p.lat,p.lon)})).filter(x=>x.d<=x.p.raio_km).sort((a,b)=>(b.p.destaque-a.p.destaque)||a.d-b.d);
+  el.hidden=false;el.innerHTML=`<h3>Professores que atendem aqui</h3>`+(near.length?near.slice(0,6).map(({p,d})=>{const ig=(p.instagram||'').replace(/^@/,'').replace(/^https?:\/\/(www\.)?instagram\.com\//,'').replace(/\/$/,'');const wa=(p.whatsapp||'').replace(/\D/g,'');return `<div class="pc"><div class="pav">${p.foto_url&&/^https:\/\//.test(p.foto_url)?`<img src="${esc(p.foto_url)}" alt="">`:esc(p.nome.trim()[0]||'P')}</div><div><b>${esc(p.nome)}${p.destaque?'<span class="badge">Destaque</span>':''}</b><small>${fk(d)} · ${esc(p.cidade)}/${p.uf}${p.preco?' · '+esc(p.preco):''}</small>${p.locais?`<small>Dá aula em: ${esc(p.locais)}</small>`:''}${p.niveis?`<small>${esc(p.niveis)}</small>`:''}${wa.length>=10?`<a href="https://wa.me/${wa.length<=11?'55'+wa:wa}">WhatsApp</a>`:''}${ig?`<a href="https://www.instagram.com/${esc(ig)}/">@${esc(ig)}</a>`:''}</div></div>`}).join(''):`<p class="empty">Ainda não há professor cadastrado que atenda este lugar.</p><button type="button" data-prof>Sou professor aqui</button>`)}
+function render(fit){renderProfs();
   const f=items.filter(pass);
   cluster.clearLayers();cluster.addLayers(f.map(i=>i.mk));
   const nq=f.reduce((a,i)=>a+i.tot,0);
@@ -341,7 +454,7 @@ function choose(p){
   items.forEach(i=>i.d=km(p.lat,p.lon,i.lat,i.lng));
   const base=items.filter(i=>{const r=st.rad;st.rad=0;const ok=pass(i);st.rad=r;return ok});
   st.rad=RADS.find(r=>base.filter(i=>i.d<=r).length>=8)||0;
-  $('hereName').textContent=st.here.name;$('here').style.display='flex';drawRad();
+  ev('busca',st.here.name);$('hereName').textContent=st.here.name;$('here').style.display='flex';drawRad();
   if(pinMk)pinMk.remove();
   pinMk=L.marker([p.lat,p.lon],{icon:L.divIcon({className:'',html:'<div class="pin"></div>',iconSize:[26,26],iconAnchor:[13,30]}),keyboard:false,zIndexOffset:1000}).addTo(map).bindTooltip(st.here.name);
   render(true);
@@ -366,12 +479,19 @@ async function init(){
   cluster=L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:50,disableClusteringAtZoom:15,spiderfyOnMaxZoom:true,chunkedLoading:true,
     iconCreateFunction:c=>{const ms=c.getAllChildMarkers();const w=[0,0,0,0,0];let n=0;ms.forEach(m=>{const it=m._it;n+=it.tot||1;if(it.tot)it.s.forEach((v,i)=>w[i]+=v);else w[4]+=1});const sz=n<10?34:n<50?42:n<300?52:n<1000?60:68;const T=w.reduce((a,b)=>a+b,0)||1;let acc=0;const st=w.map((v,i)=>{const a=acc;acc+=v/T*360;return `${SF[i].c} ${a.toFixed(1)}deg ${acc.toFixed(1)}deg`}).join(',');return L.divIcon({className:'',html:`<div class="cl" style="width:${sz}px;height:${sz}px;background:conic-gradient(${st})"><span>${n.toLocaleString('pt-BR')}</span></div>`,iconSize:[sz,sz]})}}).addTo(map);
 
+  const tmo=ms=>new Promise(r=>setTimeout(()=>r(null),ms));
+  const [ex,fi]=await Promise.all([Promise.race([sbf('/rest/v1/rpc/quadras_extras',{method:'POST',body:'{}'}).then(r=>r.ok?r.json():null).catch(()=>null),tmo(5000)]),Promise.race([sbf('/rest/v1/fichas?select=*').then(r=>r.ok?r.json():null).catch(()=>null),tmo(5000)])]);
+  if(Array.isArray(fi))fi.forEach(f=>FICHA[f.local_ref]=f);
+  if(Array.isArray(ex))ex.forEach(x=>{let nb=null,bd=1e9;for(const i of items){const dd=Math.abs(i.lat-x.lat)+Math.abs(i.lng-x.lon);if(dd<bd){bd=dd;nb=i}}
+    const s=[x.saibro||0,x.rapida||0,x.sintetica||0,x.grama||0,0];if(!s.some(v=>v))s[4]=1;
+    const it={id:items.length,city:nb?nb.city:'',uf:nb?nb.uf:'',name:x.nome||'Quadra de tênis',s,tot:s.slice(0,4).reduce((a,b)=>a+b,0),t:x.tipo_local??6,f:0,lat:x.lat,lng:x.lon,src:3,orig:x.origem,d:0};
+    it.dm=dom(it);it.key=norm(it.name+' '+it.city);it.mk=L.circleMarker([it.lat,it.lng],{renderer:cv,radius:it.tot>=4?9:it.tot>=2?7:6,color:'#fff',weight:2,fillColor:SF[it.dm].c,fillOpacity:1}).bindPopup(()=>popup(it));it.mk._it=it;items.push(it)});
   const ufs=[...new Set(items.map(i=>i.uf))].sort((a,b)=>(UFN[a]||a).localeCompare(UFN[b]||b,'pt'));
   $('uf').insertAdjacentHTML('beforeend',ufs.map(u=>`<option value="${u}">${esc(UFN[u]||u)}</option>`).join(''));
   chips($('fs'),SF,st.s,true);chips($('ft'),TY,st.t,false);chips($('fo'),SRC,st.o,false);
   let tm;$('q').addEventListener('input',e=>{clearTimeout(tm);tm=setTimeout(()=>{st.q=norm(e.target.value.trim());render(!!st.q&&!st.here)},200)});
   $('uf').addEventListener('change',e=>{st.uf=e.target.value;render(!st.here)});
-  $('reset').addEventListener('click',()=>{st.q='';st.uf='';$('q').value='';$('uf').value='';[0,1,2,3,4].forEach(i=>st.s.add(i));TY.forEach((_,i)=>st.t.add(i));[0,1].forEach(i=>st.o.add(i));document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed','true'));render(!!st.here);if(!st.here)map.setView([-15.5,-51],4)});
+  $('reset').addEventListener('click',()=>{st.q='';st.uf='';$('q').value='';$('uf').value='';[0,1,2,3,4].forEach(i=>st.s.add(i));TY.forEach((_,i)=>st.t.add(i));[0,1,2].forEach(i=>st.o.add(i));document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed','true'));render(!!st.here);if(!st.here)map.setView([-15.5,-51],4)});
   $('list').addEventListener('click',e=>{const b=e.target.closest('.it');if(!b)return;const it=items[+b.dataset.id];
     if(innerWidth<=860)$('map').scrollIntoView({behavior:'smooth'});
     cluster.zoomToShowLayer(it.mk,()=>it.mk.openPopup())});
@@ -379,11 +499,57 @@ async function init(){
   const spHtml=`<div class="pp"><img src="actennis.jpg" alt="" style="width:72px;height:72px;border-radius:50%;float:right;margin-left:10px"><h3>AC Tennis</h3><p>Encordoamentos · Patrocinador</p><p>Condomínio Geneve, Swiss Park, Campinas/SP</p><a href="https://www.instagram.com/ac_encordoamentos/">Instagram @ac_encordoamentos</a><br><a href="https://www.google.com/maps/dir/?api=1&destination=${SP.lat},${SP.lng}">Como chegar</a></div>`;
   const spMk=L.marker([SP.lat,SP.lng],{zIndexOffset:2000,icon:L.divIcon({className:'',html:'<div class="spm" style="width:44px;height:44px"><img src="actennis.jpg" alt="AC Tennis"></div>',iconSize:[44,44],iconAnchor:[22,22]})}).bindPopup(spHtml).addTo(map);
   document.querySelectorAll('.goSP').forEach(b=>b.addEventListener('click',()=>{$('adGo').click()}));
-  $('adGo').addEventListener('click',()=>{if(innerWidth>860)$('mapa').scrollIntoView({behavior:'smooth'});if(innerWidth<=860)$('map').scrollIntoView({behavior:'smooth'});map.flyTo([SP.lat,SP.lng],16,{duration:1.2});map.once('moveend',()=>spMk.openPopup())});
+  $('adGo').addEventListener('click',()=>{ev('clique_anuncio','AC Tennis');if(innerWidth>860)$('mapa').scrollIntoView({behavior:'smooth'});if(innerWidth<=860)$('map').scrollIntoView({behavior:'smooth'});map.flyTo([SP.lat,SP.lng],16,{duration:1.2});map.once('moveend',()=>spMk.openPopup())});
   const lgd=L.control({position:'bottomleft'});lgd.onAdd=()=>{const d=L.DomUtil.create('div','legend');d.innerHTML=SF.map(s=>`<span><i style="background:${s.c}"></i>${s.n}</span>`).join('');return d};lgd.addTo(map);
   const totQ=items.reduce((a,i)=>a+i.tot,0);$('score').innerHTML=`<b>${totQ.toLocaleString('pt-BR')} quadras</b>em ${new Set(items.map(i=>i.city+i.uf)).size.toLocaleString('pt-BR')} cidades dos ${new Set(items.map(i=>i.uf)).size} estados`;
   stats();render(false);
   $('loading').remove();
+  try{if(!sessionStorage.getItem('qv')){sessionStorage.setItem('qv','1');ev('visita',document.referrer?new URL(document.referrer).hostname:'direto')}}catch(e){}
+  document.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;if(a.href.includes('/maps/dir/'))ev('clique_rota',a.href.split('destination=')[1]);else if(a.href.includes('instagram.com'))ev('clique_instagram',a.href.replace(/^https?:\/\/(www\.)?instagram\.com\//,''))});
+  const qp=new URLSearchParams(location.search).get('q');
+  if(qp){const [la,lo]=qp.split(',').map(Number);if(isFinite(la)&&isFinite(lo)){let nb=null,bd=1e9;items.forEach(i=>{const d=km(la,lo,i.lat,i.lng);if(d<bd){bd=d;nb=i}});
+    $('mapa').scrollIntoView();if(nb&&bd<0.3)cluster.zoomToShowLayer(nb.mk,()=>nb.mk.openPopup());else map.setView([la,lo],16)}}
+  // professores
+  const pl=L.layerGroup().addTo(map);
+  const pr=await Promise.race([sbf('/rest/v1/rpc/professores_publicos',{method:'POST',body:'{}'}).then(r=>r.ok?r.json():null).catch(()=>null),tmo(5000)]);
+  if(Array.isArray(pr)){PROFS=pr;pr.forEach(p=>L.marker([p.lat,p.lon],{icon:L.divIcon({className:'',html:'<div class="pmk" title="Professor">P</div>',iconSize:[30,30],iconAnchor:[15,15]})}).bindPopup(`<div class="pp"><h3>${esc(p.nome)}</h3><p>Professor · atende até ${p.raio_km} km de ${esc(p.cidade)}/${p.uf}</p>${p.locais?`<p>Dá aula em: ${esc(p.locais)}</p>`:''}${p.preco?`<p>${esc(p.preco)}</p>`:''}${p.sobre?`<p>${esc(p.sobre)}</p>`:''}</div>`).addTo(pl));
+    $('profCount').textContent=pr.length?`${pr.length} professor${pr.length>1?'es':''} cadastrado${pr.length>1?'s':''} até agora.`:'Seja o primeiro professor cadastrado.';renderProfs()}
+  const pf=$('pf'),pff=$('pff');let ppick=null;
+  const openProf=()=>{pff.reset();$('pfmsg').textContent='';$('pfs').disabled=false;const c=st.here?{lat:st.here.lat,lng:st.here.lon}:map.getCenter();ppick=[c.lat,c.lng];$('pfloc').textContent=st.here?`Ponto central de atendimento: ${st.here.name}`:'Ponto central de atendimento: centro do mapa atual. Use "Marcar no mapa" para escolher.';pf.showModal()};
+  $('openProf').addEventListener('click',openProf);
+  $('profs').addEventListener('click',e=>{if(e.target.closest('[data-prof]'))openProf()});
+  $('pfx').addEventListener('click',()=>pf.close());
+  $('pfpick').addEventListener('click',()=>{pf.close();document.body.classList.add('picking');$('mapa').scrollIntoView({behavior:'smooth'});map.once('click',e=>{document.body.classList.remove('picking');ppick=[e.latlng.lat,e.latlng.lng];$('pfloc').textContent=`Ponto marcado: ${ppick[0].toFixed(5)}, ${ppick[1].toFixed(5)}`;pf.showModal()})});
+  pff.addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(pff);const g=k=>(f.get(k)||'').trim()||null;
+    if(!g('whatsapp')&&!g('instagram')){$('pfmsg').textContent='Informe ao menos um contato: WhatsApp ou Instagram.';return}
+    const body={nome:g('nome'),whatsapp:g('whatsapp'),instagram:g('instagram'),cidade:g('cidade'),uf:(g('uf')||'').toUpperCase(),lat:+ppick[0].toFixed(6),lon:+ppick[1].toFixed(6),raio_km:+f.get('raio_km'),locais:g('locais'),niveis:g('niveis'),preco:g('preco'),sobre:g('sobre')};
+    $('pfs').disabled=true;$('pfmsg').textContent='Enviando…';
+    try{const r=await sbf('/rest/v1/professores',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(body)});if(!r.ok)throw 0;$('pfmsg').textContent='Cadastro enviado. Seu perfil aparece depois de revisado.';setTimeout(()=>pf.close(),2500)}
+    catch(err){$('pfmsg').textContent='Não foi possível enviar agora. Confira a conexão e tente de novo.';$('pfs').disabled=false}});
+  // formulário de sugestão / correção
+  const fm=$('fm'),ff=$('fmf');let pick=null;
+  const setLoc=(la,lo,txt)=>{pick=[la,lo];$('fmloc').textContent=txt||`Localização marcada: ${la.toFixed(5)}, ${lo.toFixed(5)}`};
+  const openForm=(tipo,it)=>{ff.reset();$('fmmsg').textContent='';$('fms').disabled=false;ff.tipo.value=tipo;ff.local_ref.value=it?rk(it):'';
+    $('fmt').textContent=tipo==='nova'?'Sugerir quadra':'Corrigir informação';$('fmml').textContent=tipo==='nova'?'Observações':'O que está errado ou faltando?';ff.mensagem.required=tipo!=='nova';
+    if(it){ff.nome.value=it.name;ff.cidade.value=it.city;ff.uf.value=it.uf;['saibro','rapida','sintetica','grama'].forEach((k,i)=>ff[k].value=it.s[i]||0);ff.tipo_local.value=Math.min(it.t,6);setLoc(it.lat,it.lng,'Localização: a do local selecionado')}
+    else{const c=map.getCenter();setLoc(c.lat,c.lng,'Localização: centro do mapa atual. Use "Marcar no mapa" para indicar o ponto exato.')}
+    fm.showModal()};
+  $('openSug').addEventListener('click',()=>openForm('nova'));
+  $('map').addEventListener('click',e=>{const b=e.target.closest('.fix');if(b){map.closePopup();openForm('correcao',items[+b.dataset.fix])}});
+  $('fmx').addEventListener('click',()=>fm.close());
+  $('fmpick').addEventListener('click',()=>{fm.close();document.body.classList.add('picking');$('mapa').scrollIntoView({behavior:'smooth'});
+    map.once('click',e=>{document.body.classList.remove('picking');setLoc(e.latlng.lat,e.latlng.lng);fm.showModal()})});
+  ff.addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(ff);const n=k=>Math.max(0,Math.min(60,parseInt(f.get(k))||0));
+    const body={tipo:f.get('tipo'),local_ref:f.get('local_ref')||null,nome:f.get('nome').trim(),cidade:f.get('cidade').trim(),uf:f.get('uf').trim().toUpperCase(),lat:pick?+pick[0].toFixed(6):null,lon:pick?+pick[1].toFixed(6):null,saibro:n('saibro'),rapida:n('rapida'),sintetica:n('sintetica'),grama:n('grama'),tipo_local:+f.get('tipo_local'),mensagem:f.get('mensagem').trim()||null,contato:f.get('contato').trim()||null};
+    $('fms').disabled=true;$('fmmsg').textContent='Enviando…';
+    try{const r=await sbf('/rest/v1/sugestoes',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(body)});if(!r.ok)throw new Error(r.status);
+      $('fmmsg').textContent=body.tipo==='nova'?'Sugestão enviada. Ela aparece no mapa depois de revisada.':'Correção enviada. Obrigado por ajudar a manter o mapa certo.';setTimeout(()=>fm.close(),2200)}
+    catch(err){$('fmmsg').textContent='Não foi possível enviar agora. Confira a conexão e tente de novo.';$('fms').disabled=false}});
+  // instalar como app
+  let dp=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('install').hidden=false});
+  $('install').addEventListener('click',async()=>{if(!dp)return;dp.prompt();await dp.userChoice;dp=null;$('install').hidden=true});
+  addEventListener('appinstalled',()=>ev('instalou_app'));
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 
   // lugares: cidades (sempre) + bairros do OpenStreetMap (arquivo opcional)
   places=mun.map(m=>({n:m[0],kind:'c',c:m[0],uf:m[1],lat:m[3],lon:m[2],r:0}));

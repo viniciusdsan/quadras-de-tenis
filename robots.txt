@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /quadras-de-tenis/admin.html
+Sitemap: https://viniciusdsan.github.io/quadras-de-tenis/sitemap.xml
