@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cadastre sua arena, clube ou academia — grátis</title>
+<meta name="description" content="Tem quadra de tênis, beach tennis, futevôlei ou vôlei de praia? Cadastre seu espaço grátis no mapa e seja encontrado por jogadores da sua região.">
+<link rel="canonical" href="https://viniciusdsan.github.io/quadras-de-tenis/arena/">
+<meta property="og:title" content="Cadastre sua arena no mapa — grátis">
+<meta property="og:description" content="Jogadores procurando quadra perto de casa vão encontrar você.">
+<meta name="theme-color" content="#14365e">
+<link rel="icon" href="../icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{color-scheme:light dark;--navy:#14365e;--court:#2b62b0;--ball:#d8f051;--clay:#c8602c;--grass:#3d7f2a;--sand:#d9a441;--bg:light-dark(#f2f5f9,#0c1626);--card:light-dark(#fff,#122139);--ink:light-dark(#0f1b2d,#e6edf7);--mute:light-dark(#55667d,#9fb2ca);--line:light-dark(#d9e2ed,#22344f);--border:light-dark(#c6d3e3,#2d4364)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Archivo,system-ui,sans-serif}
+h1,h2,h3{font-family:Archivo,sans-serif;font-stretch:125%;font-weight:800;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
+a{color:inherit}
+.w{max-width:1100px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--navy);color:#fff;border-bottom:2px solid #fff}
+.top .w{display:flex;align-items:center;gap:12px;padding-block:12px}
+.top a{text-decoration:none;font-weight:800;font-stretch:125%}
+.top nav{margin-inline-start:auto}.top nav a{font-weight:600;font-stretch:100%;font-size:15px}
+.hero{background:linear-gradient(90deg,var(--sand) 0 34%,var(--court) 34% 67%,var(--clay) 67% 100%);color:#fff;border-bottom:2px solid #fff;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:rgba(10,25,45,.42)}
+.hero .w{position:relative;padding-block:clamp(34px,6vw,70px)}
+.hero h1{font-size:clamp(34px,5.6vw,62px);max-width:16ch}
+.hero p{max-width:56ch;margin:14px 0 0;font-size:18px;color:#eef3fa}
+.hero .go{display:inline-block;margin-top:22px;background:var(--ball);color:#0f1b2d;font-weight:800;padding:14px 22px;border-radius:4px;text-decoration:none}
+.why{padding:44px 0;border-bottom:1px solid var(--line)}
+.why .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px}
+.why .g div{border-top:3px solid var(--court);padding-top:10px}
+.why h3{font-size:21px;margin-bottom:4px}.why p{margin:0;color:var(--mute)}
+</style>
+<header class="top"><div class="w"><a href="../">Quadras de Tênis do Brasil</a><nav><a href="../">Ver o mapa</a></nav></div></header>
+<section class="hero"><div class="w">
+  <h1>Coloque sua arena no mapa de quem procura onde jogar</h1>
+  <p>Tênis, beach tennis, futevôlei ou vôlei de praia: cadastre seu espaço de graça. Quem busca quadra no seu bairro passa a encontrar você, com rota, horários e WhatsApp.</p>
+  <a class="go" href="#form">Cadastrar grátis</a>
+</div></section>
+<section class="why"><div class="w"><div class="g">
+  <div><h3>Encontrado por perto</h3><p>Jogadores digitam o bairro e veem as quadras mais próximas, com a distância até a sua.</p></div>
+  <div><h3>Ficha completa</h3><p>Horários, preço, se é aberta ao público, WhatsApp, Instagram e site, tudo no mapa.</p></div>
+  <div><h3>Página no Google</h3><p>Seu espaço ganha uma página própria, feita para aparecer nas buscas.</p></div>
+  <div><h3>Destaque opcional</h3><p>Quer aparecer primeiro? Fale com a gente sobre o selo de Parceiro.</p></div>
+</div></div></section>
+
+<style>
+.fw{padding:44px 0 60px}
+.fw h2{font-size:clamp(28px,4vw,40px);margin-bottom:6px}
+.fw .lead{color:var(--mute);margin:0 0 22px;max-width:62ch}
+form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+@media(max-width:820px){form{grid-template-columns:1fr}}
+fieldset{border:1px solid var(--line);border-radius:6px;padding:16px;margin:0;background:var(--card);display:grid;gap:12px}
+legend{font-weight:800;font-stretch:112%;padding:0 6px}
+label{display:grid;gap:4px;font-size:15px;font-weight:600}
+input,select,textarea{font-size:16px;padding:10px 12px;border-radius:4px;border:1px solid var(--border);background:var(--bg);font-weight:400}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.g5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+@media(max-width:520px){.g5{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.chk{display:flex;flex-wrap:wrap;gap:8px}
+.chk label{display:flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:4px;padding:8px 12px;cursor:pointer;font-weight:600}
+.chk input{width:18px;height:18px;padding:0}
+#map{height:320px;border-radius:4px;border:1px solid var(--border)}
+.small{font-size:14px;color:var(--mute);font-weight:400}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border-radius:4px;padding:10px 14px;font-weight:700;cursor:pointer;border:1.5px solid var(--court);background:transparent;color:var(--court)}
+.send{grid-column:1/-1;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.send button{background:var(--court);color:#fff;border:0;border-radius:4px;padding:14px 24px;font-weight:800;font-size:17px;cursor:pointer}
+#msg{font-weight:700}
+.ok{grid-column:1/-1;background:var(--card);border:2px solid var(--grass);border-radius:6px;padding:22px}
+.ok h3{font-size:26px;margin-bottom:6px}
+footer{color:var(--mute);font-size:14px;padding:24px 0;border-top:1px solid var(--line)}
+</style>
+<section class="fw" id="form"><div class="w">
+  <h2>Cadastro do espaço</h2>
+  <p class="lead">Leva uns 3 minutos. Depois de uma revisão rápida, seu espaço aparece no mapa com os dados que você informar aqui.</p>
+  <form id="f" novalidate>
+    <fieldset><legend>O espaço</legend>
+      <label>Nome da arena, clube ou academia<input name="nome" maxlength="120" required placeholder="Ex.: Arena Sol Beach Sports"></label>
+      <label>Endereço<input name="endereco" maxlength="200" placeholder="Rua, número, bairro"></label>
+      <div class="g2"><label>Cidade<input name="cidade" maxlength="80" required list="cl" autocomplete="off"></label><label>Estado<input name="uf" maxlength="2" required pattern="[A-Za-z]{2}" placeholder="SP"></label></div>
+      <datalist id="cl"></datalist>
+      <label>Tipo<select name="tipo_local"><option value="2">Arena ou academia</option><option value="1">Clube</option><option value="5">Hotel ou espaço de lazer</option><option value="3">Condomínio</option><option value="0">Espaço público</option></select></label>
+      <div><div style="font-weight:600;font-size:15px;margin-bottom:6px">Esportes</div><div class="chk">
+        <label><input type="checkbox" name="e1"> Tênis</label><label><input type="checkbox" name="e2"> Beach tennis</label><label><input type="checkbox" name="e4"> Futevôlei</label><label><input type="checkbox" name="e8"> Vôlei de praia</label></div></div>
+      <div><div style="font-weight:600;font-size:15px;margin-bottom:6px">Quantas quadras de cada piso?</div><div class="g5">
+        <label>Areia<input name="areia" type="number" min="0" max="60" value="0"></label><label>Saibro<input name="saibro" type="number" min="0" max="60" value="0"></label><label>Rápida<input name="rapida" type="number" min="0" max="60" value="0"></label><label>Sintética<input name="sintetica" type="number" min="0" max="60" value="0"></label><label>Grama<input name="grama" type="number" min="0" max="60" value="0"></label></div></div>
+    </fieldset>
+    <fieldset><legend>Onde fica</legend>
+      <label>Link do Google Maps (opcional)<input id="gm" placeholder="Cole aqui o link do seu espaço no Google Maps"></label>
+      <div class="row"><button type="button" class="btn" id="geo">Estou no local agora</button><span class="small">ou clique no mapa no ponto exato das quadras</span></div>
+      <div id="map" aria-label="Mapa para marcar o local"></div>
+      <p class="small" id="loc" style="margin:0">Nenhum ponto marcado ainda.</p>
+    </fieldset>
+    <fieldset><legend>Funcionamento</legend>
+      <label>Horários<input name="horarios" maxlength="300" placeholder="Seg a sex 6h–23h, sáb e dom 7h–20h"></label>
+      <label>Preço<input name="preco" maxlength="80" placeholder="Ex.: R$ 80/hora a quadra, aula avulsa R$ 60"></label>
+      <label>Aberta ao público?<select name="aberta"><option value="true">Sim, qualquer pessoa pode alugar ou jogar</option><option value="false">Não, só sócios, alunos ou moradores</option></select></label>
+      <label>Mais informações<textarea name="mensagem" rows="3" maxlength="1000" placeholder="Aulas, campeonatos, estacionamento, bar…"></textarea></label>
+    </fieldset>
+    <fieldset><legend>Contato</legend>
+      <div class="g2"><label>WhatsApp<input name="whatsapp" maxlength="30" inputmode="tel" placeholder="(19) 99999-9999"></label><label>Instagram<input name="instagram" maxlength="120" placeholder="@suaarena"></label></div>
+      <label>Site<input name="site" maxlength="200" placeholder="https://"></label>
+      <label>Seu nome (responsável)<input name="responsavel" maxlength="100" required></label>
+      <label>Seu contato para a nossa revisão<input name="contato" maxlength="120" required placeholder="WhatsApp ou e-mail — não aparece no site"></label>
+    </fieldset>
+    <div class="send"><button type="submit" id="sb">Enviar cadastro</button><span id="msg" role="status"></span></div>
+  </form>
+  <div class="ok" id="ok" hidden><h3>Cadastro recebido</h3><p style="margin:0">Obrigado! Vamos revisar e, em breve, seu espaço aparece no mapa. Se precisarmos de algo, falamos com você pelo contato informado.</p><p><a href="../">Ver o mapa</a></p></div>
+</div></section>
+<footer><div class="w">Quadras de Tênis do Brasil · mapeamento por @viniciusdsan · mapa © colaboradores do OpenStreetMap</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const SBU='https://imrsfeuuahmcuueybojh.supabase.co',SBK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImltcnNmZXV1YWhtY3V1ZXlib2poIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNjA4NTcsImV4cCI6MjExMjkzNjg1N30.nELOF6M2zNV1ji4r0KUyU6YPcI79I-8D7UwT15569PE';
+const $=id=>document.getElementById(id),f=$('f');
+const map=L.map('map').setView([-22.9,-47.06],11);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+let pt=null,mk=null,CID=[];
+const setPt=(la,lo,txt)=>{pt=[+la,+lo];if(mk)mk.setLatLng(pt);else mk=L.marker(pt,{draggable:true}).addTo(map).on('dragend',e=>{const p=e.target.getLatLng();setPt(p.lat,p.lng)});$('loc').textContent=txt||`Ponto marcado: ${pt[0].toFixed(5)}, ${pt[1].toFixed(5)} (arraste o marcador para ajustar)`;
+  if(CID.length&&!f.cidade.value){let nb=null,bd=1e9;CID.forEach(c=>{const d=Math.abs(c[3]-pt[0])+Math.abs(c[2]-pt[1]);if(d<bd){bd=d;nb=c}});if(nb){f.cidade.value=nb[0];f.uf.value=nb[1]}}};
+map.on('click',e=>setPt(e.latlng.lat,e.latlng.lng));
+fetch('../cidades.json').then(r=>r.json()).then(c=>{CID=c;$('cl').innerHTML=c.map(x=>`<option value="${x[0].replace(/"/g,'&quot;')}">`).join('')});
+f.cidade.addEventListener('change',()=>{const c=CID.find(x=>x[0].toLowerCase()===f.cidade.value.trim().toLowerCase());if(c){f.uf.value=c[1];if(!pt)map.setView([c[3],c[2]],13)}});
+$('gm').addEventListener('input',e=>{const v=e.target.value;const m=v.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||v.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||v.match(/[?&](?:q|query|ll)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/);
+  if(m){setPt(m[1],m[2],'Local lido do link do Google Maps. Confira no mapa e arraste se precisar.');map.setView(pt,17)}else if(v.trim())$('loc').textContent='Não achei a localização nesse link. Abra o local no Google Maps no computador e copie o endereço da barra, ou clique no mapa.'});
+$('geo').addEventListener('click',()=>{if(!navigator.geolocation){$('loc').textContent='Seu navegador não informa a localização. Clique no mapa.';return}
+  $('loc').textContent='Localizando…';navigator.geolocation.getCurrentPosition(p=>{setPt(p.coords.latitude,p.coords.longitude);map.setView(pt,18)},()=>$('loc').textContent='Não foi possível obter a localização. Clique no mapa.',{enableHighAccuracy:true,timeout:10000})});
+f.addEventListener('submit',async e=>{e.preventDefault();const g=k=>(f[k].value||'').trim()||null,n=k=>Math.max(0,Math.min(60,parseInt(f[k].value)||0));
+  const esp=[1,2,4,8].reduce((a,k)=>a|(f['e'+k].checked?k:0),0);
+  const miss=[];if(!g('nome'))miss.push('o nome');if(!g('cidade')||!g('uf'))miss.push('cidade e estado');if(!esp)miss.push('ao menos um esporte');if(!pt)miss.push('o local no mapa');if(!g('responsavel'))miss.push('o seu nome');if(!g('contato'))miss.push('o seu contato');if(!g('whatsapp')&&!g('instagram'))miss.push('WhatsApp ou Instagram do espaço');
+  if(miss.length){$('msg').textContent='Falta informar: '+miss.join(', ')+'.';return}
+  const body={tipo:'nova',origem:'arena',nome:g('nome'),endereco:g('endereco'),cidade:g('cidade'),uf:g('uf').toUpperCase(),lat:+pt[0].toFixed(6),lon:+pt[1].toFixed(6),saibro:n('saibro'),rapida:n('rapida'),sintetica:n('sintetica'),grama:n('grama'),areia:n('areia'),esportes:esp,tipo_local:+f.tipo_local.value,horarios:g('horarios'),preco:g('preco'),aberta_publico:f.aberta.value==='true',mensagem:g('mensagem'),whatsapp:g('whatsapp'),instagram:g('instagram'),site:g('site'),responsavel:g('responsavel'),contato:g('contato')};
+  $('sb').disabled=true;$('msg').textContent='Enviando…';
+  try{const r=await fetch(SBU+'/rest/v1/sugestoes',{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(body)});if(!r.ok)throw 0;
+    f.hidden=true;$('ok').hidden=false;$('ok').scrollIntoView({behavior:'smooth'});}
+  catch(err){$('msg').textContent='Não foi possível enviar agora. Confira a conexão e tente de novo.';$('sb').disabled=false}});
+}
+</script>
+</body>
+</html>
