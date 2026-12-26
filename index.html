@@ -334,6 +334,7 @@ dialog#fm::backdrop{background:rgba(10,25,45,.55)}
 #fm .acts button[type=submit]{background:var(--court);color:#fff}
 #fm .msg{font-size:15px;font-weight:600}
 .picking #map{cursor:crosshair}
+.addq{background:var(--ball);color:#0f1b2d;border:2px solid #14365e;border-radius:4px;padding:8px 12px;font:700 14px/1 Archivo,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 .pickbar{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:900;background:var(--navy);color:#fff;padding:10px 14px;border-radius:4px;font-weight:600;display:none}
 .picking .pickbar{display:block}
 @media(max-width:600px){#fm .g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -545,19 +546,31 @@ async function init(){
   // formulário de sugestão / correção
   const fm=$('fm'),ff=$('fmf');let pick=null;
   const setLoc=(la,lo,txt)=>{pick=[la,lo];$('fmloc').textContent=txt||`Localização marcada: ${la.toFixed(5)}, ${lo.toFixed(5)}`};
-  const openForm=(tipo,it)=>{ff.reset();$('fmmsg').textContent='';$('fms').disabled=false;ff.tipo.value=tipo;ff.local_ref.value=it?rk(it):'';
-    $('fmt').textContent=tipo==='nova'?'Sugerir quadra':'Corrigir informação';$('fmml').textContent=tipo==='nova'?'Observações':'O que está errado ou faltando?';ff.mensagem.required=tipo!=='nova';
+  const openForm=(tipo,it,loc)=>{ff.reset();$('fmmsg').textContent='';$('fms').disabled=false;ff.tipo.value=tipo;ff.local_ref.value=it?rk(it):'';
+    $('fmt').textContent=tipo==='admin'?'Adicionar quadra':tipo==='nova'?'Sugerir quadra':'Corrigir informação';$('fmml').textContent=tipo==='correcao'?'O que está errado ou faltando?':'Observações';ff.mensagem.required=tipo==='correcao';$('fmd').textContent=tipo==='admin'?'Modo criador: a quadra entra no mapa assim que você salvar.':'Sua sugestão passa por uma revisão antes de aparecer no mapa.';$('fms').textContent=tipo==='admin'?'Salvar no mapa':'Enviar sugestão';ff.contato.closest('label').hidden=tipo==='admin';
     if(it){ff.nome.value=it.name;ff.cidade.value=it.city;ff.uf.value=it.uf;['saibro','rapida','sintetica','grama'].forEach((k,i)=>ff[k].value=it.s[i]||0);ff.tipo_local.value=Math.min(it.t,6);setLoc(it.lat,it.lng,'Localização: a do local selecionado')}
+    else if(loc){setLoc(loc.lat,loc.lng);let nb=null,bd=1e9;items.forEach(i=>{const d=Math.abs(i.lat-loc.lat)+Math.abs(i.lng-loc.lng);if(d<bd){bd=d;nb=i}});if(nb&&bd<0.3){ff.cidade.value=nb.city;ff.uf.value=nb.uf}}
     else{const c=map.getCenter();setLoc(c.lat,c.lng,'Localização: centro do mapa atual. Use "Marcar no mapa" para indicar o ponto exato.')}
     fm.showModal()};
   $('openSug').addEventListener('click',()=>openForm('nova'));
   $('map').addEventListener('click',e=>{const b=e.target.closest('.fix');if(b){map.closePopup();openForm('correcao',items[+b.dataset.fix])}});
   $('fmx').addEventListener('click',()=>fm.close());
+  if(isAdm){const ac=L.control({position:'topright'});ac.onAdd=()=>{const b=L.DomUtil.create('button','addq');b.type='button';b.textContent='+ Adicionar quadra';L.DomEvent.disableClickPropagation(b);
+      b.onclick=()=>{if(document.body.classList.contains('picking'))return;document.body.classList.add('picking');document.querySelector('.pickbar').textContent='Modo criador: clique no mapa onde fica a nova quadra (aproxime bem antes)';
+        map.once('click',e=>{document.body.classList.remove('picking');document.querySelector('.pickbar').textContent='Toque no mapa onde fica a quadra';openForm('admin',null,e.latlng)})};return b};ac.addTo(map)}
   $('fmpick').addEventListener('click',()=>{fm.close();document.body.classList.add('picking');$('mapa').scrollIntoView({behavior:'smooth'});
     map.once('click',e=>{document.body.classList.remove('picking');setLoc(e.latlng.lat,e.latlng.lng);fm.showModal()})});
   ff.addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(ff);const n=k=>Math.max(0,Math.min(60,parseInt(f.get(k))||0));
     const body={tipo:f.get('tipo'),local_ref:f.get('local_ref')||null,nome:f.get('nome').trim(),cidade:f.get('cidade').trim(),uf:f.get('uf').trim().toUpperCase(),lat:pick?+pick[0].toFixed(6):null,lon:pick?+pick[1].toFixed(6):null,saibro:n('saibro'),rapida:n('rapida'),sintetica:n('sintetica'),grama:n('grama'),tipo_local:+f.get('tipo_local'),mensagem:f.get('mensagem').trim()||null,contato:f.get('contato').trim()||null};
     $('fms').disabled=true;$('fmmsg').textContent='Enviando…';
+    if(body.tipo==='admin'){try{let key='';try{key=localStorage.getItem('qadmin')||''}catch(_){}
+        const r=await sbf('/rest/v1/rpc/admin_adicionar',{method:'POST',body:JSON.stringify({p_key:key,p_nome:body.nome,p_cidade:body.cidade,p_uf:body.uf,p_lat:body.lat,p_lon:body.lon,p_saibro:body.saibro,p_rapida:body.rapida,p_sintetica:body.sintetica,p_grama:body.grama,p_tipo_local:body.tipo_local,p_mensagem:body.mensagem})});
+        if(!r.ok)throw new Error((await r.text()).includes('codigo invalido')?'Código de administrador inválido. Entre de novo pelo painel.':'Não foi possível salvar agora. Tente de novo.');
+        const s=[body.saibro,body.rapida,body.sintetica,body.grama,0];if(!s.some(v=>v))s[4]=1;
+        const it={id:items.length,city:body.cidade,uf:body.uf,name:body.nome,s,tot:s.slice(0,4).reduce((a,b)=>a+b,0),t:body.tipo_local,f:0,lat:body.lat,lng:body.lon,src:3,orig:'comunidade',d:0};
+        it.dm=dom(it);it.key=norm(it.name+' '+it.city);it.mk=L.circleMarker([it.lat,it.lng],{renderer:cv,radius:it.tot>=4?9:it.tot>=2?7:6,color:'#fff',weight:2,fillColor:SF[it.dm].c,fillOpacity:1}).bindPopup(()=>popup(it));it.mk._it=it;items.push(it);
+        $('fmmsg').textContent='Quadra adicionada ao mapa.';render(false);setTimeout(()=>{fm.close();cluster.zoomToShowLayer(it.mk,()=>it.mk.openPopup())},900)}
+      catch(err){$('fmmsg').textContent=err.message;$('fms').disabled=false}return}
     try{const r=await sbf('/rest/v1/sugestoes',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(body)});if(!r.ok)throw new Error(r.status);
       $('fmmsg').textContent=body.tipo==='nova'?'Sugestão enviada. Ela aparece no mapa depois de revisada.':'Correção enviada. Obrigado por ajudar a manter o mapa certo.';setTimeout(()=>fm.close(),2200)}
     catch(err){$('fmmsg').textContent='Não foi possível enviar agora. Confira a conexão e tente de novo.';$('fms').disabled=false}});
