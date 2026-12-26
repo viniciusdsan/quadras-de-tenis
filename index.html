@@ -508,7 +508,7 @@ async function init(){
   const [ex,fi]=await Promise.all([Promise.race([sbf('/rest/v1/rpc/quadras_extras',{method:'POST',body:'{}'}).then(r=>r.ok?r.json():null).catch(()=>null),tmo(5000)]),Promise.race([sbf('/rest/v1/fichas?select=*').then(r=>r.ok?r.json():null).catch(()=>null),tmo(5000)])]);
   if(Array.isArray(fi))fi.forEach(f=>FICHA[f.local_ref]=f);
   if(Array.isArray(ex))ex.forEach(x=>{let nb=null,bd=1e9;for(const i of items){const dd=Math.abs(i.lat-x.lat)+Math.abs(i.lng-x.lon);if(dd<bd){bd=dd;nb=i}}
-    const s=[x.saibro||0,x.rapida||0,x.sintetica||0,x.grama||0,0,x.areia||0];const xsp=x.esportes||1;if(!s.some(v=>v))s[xsp&1?4:5]=1;
+    const s=[x.saibro||0,x.rapida||0,x.sintetica||0,x.grama||0,0,x.areia||0];const xsp=x.esportes||1;if(!s.some(v=>v)&&(xsp&1))s[4]=1;
     const it={id:items.length,city:nb?nb.city:'',uf:nb?nb.uf:'',name:x.nome||'Quadra de tênis',s,tot:s.slice(0,4).reduce((a,b)=>a+b,0)+(s[5]||0),t:x.tipo_local??6,f:0,sp:xsp,lat:x.lat,lng:x.lon,src:3,orig:x.origem,d:0};
     it.dm=dom(it);it.key=norm(it.name+' '+it.city);it.mk=L.circleMarker([it.lat,it.lng],{renderer:cv,radius:it.tot>=4?9:it.tot>=2?7:6,color:'#fff',weight:2,fillColor:SF[it.dm].c,fillOpacity:1}).bindPopup(()=>popup(it));it.mk._it=it;items.push(it)});
   const ufs=[...new Set(items.map(i=>i.uf))].sort((a,b)=>(UFN[a]||a).localeCompare(UFN[b]||b,'pt'));
