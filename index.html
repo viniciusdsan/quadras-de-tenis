@@ -39,6 +39,9 @@ button,input,select{font:inherit;color:inherit}
 .surf:hover{text-decoration-color:#fff}
 @media(max-width:900px){.hero{background:linear-gradient(180deg,var(--court) 0 70%,var(--grass) 70% 85%,var(--clay) 85% 100%)}.surf{display:none}}
 .hero .wrap{position:relative;padding-block:clamp(28px,5vw,56px)}
+.esp{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 4px}
+.esp button{border:1.5px solid rgba(255,255,255,.75);background:rgba(10,30,60,.25);color:#fff;border-radius:999px;padding:8px 14px;min-height:40px;font-weight:700;cursor:pointer}
+.esp button[aria-checked=true]{background:var(--ball);border-color:var(--ball);color:#0f1b2d}
 .hero h1{font-size:clamp(34px,5.4vw,64px);max-width:15ch}
 .hero .sub{margin:12px 0 20px;max-width:54ch;font-size:17px;color:#dce8f7}
 .near{position:relative;max-width:620px}
@@ -71,7 +74,8 @@ button,input,select{font:inherit;color:inherit}
 <section class="hero" aria-label="Buscar quadras">
   <svg class="court" viewBox="0 0 1200 460" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="3" opacity=".32"><rect x="60" y="40" width="1080" height="380"/><line x1="60" y1="88" x2="1140" y2="88"/><line x1="60" y1="372" x2="1140" y2="372"/><line x1="350" y1="88" x2="350" y2="372"/><line x1="850" y1="88" x2="850" y2="372"/><line x1="350" y1="230" x2="850" y2="230"/><line x1="60" y1="230" x2="74" y2="230"/><line x1="1126" y1="230" x2="1140" y2="230"/></g><line x1="600" y1="20" x2="600" y2="440" stroke="#fff" stroke-width="5" opacity=".5"/><line x1="600" y1="20" x2="600" y2="440" stroke="#0f1b2d" stroke-width="1" stroke-dasharray="2 6" opacity=".5"/></svg>
   <div class="wrap">
-    <h1>Onde você quer jogar tênis?</h1>
+    <h1>Onde você quer jogar?</h1>
+    <div class="esp" id="esp" role="radiogroup" aria-label="Esporte"><button type="button" role="radio" data-k="0" aria-checked="true">Todos</button><button type="button" role="radio" data-k="1" aria-checked="false">Tênis</button><button type="button" role="radio" data-k="2" aria-checked="false">Beach tennis</button><button type="button" role="radio" data-k="4" aria-checked="false">Futevôlei</button><button type="button" role="radio" data-k="8" aria-checked="false">Vôlei de praia</button></div>
     <p class="sub">Digite seu bairro ou cidade e veja as quadras mais perto, com a distância e o caminho até lá.</p>
     <div class="near">
             <input id="where" type="search" autocomplete="off" placeholder="Ex.: Cambuí, Campinas" aria-label="Bairro ou cidade" aria-autocomplete="list" aria-controls="sug">
@@ -176,7 +180,7 @@ button,input,select{font:inherit;color:inherit}
 </style>
 <section class="nums" id="numeros">
   <div class="wrap">
-    <h2>São Paulo tem quase metade das quadras mapeadas no país</h2>
+    <h2>São Paulo concentra 4 em cada 10 quadras mapeadas no país</h2>
     <p class="lead">Base unificada: o mapeamento próprio da região de Campinas, conferido local por local, mais as quadras de tênis cadastradas no OpenStreetMap. Quando os dois marcam o mesmo lugar, vale o mapeamento próprio. Clique num estado para vê-lo no mapa.</p>
     <div class="big" id="big"></div>
     <div class="cols">
@@ -360,7 +364,9 @@ dialog#fm::backdrop{background:rgba(10,25,45,.55)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script>
 {
-const SF=[{n:'Saibro',c:'#c8602c'},{n:'Rápida',c:'#2b62b0'},{n:'Sintética',c:'#1f8a8a'},{n:'Grama',c:'#3d7f2a'},{n:'Não informado',c:'#8794a6'}];
+const SF=[{n:'Saibro',c:'#c8602c'},{n:'Rápida',c:'#2b62b0'},{n:'Sintética',c:'#1f8a8a'},{n:'Grama',c:'#3d7f2a'},{n:'Não informado',c:'#8794a6'},{n:'Areia',c:'#d9a441'}];
+const ESP=[{k:0,n:'Todos'},{k:1,n:'Tênis'},{k:2,n:'Beach tennis'},{k:4,n:'Futevôlei'},{k:8,n:'Vôlei de praia'}];
+const espN=sp=>ESP.filter(e=>e.k&&sp&e.k).map(e=>e.n).join(' · ');
 const TY=['Público','Clube','Academia','Condomínio','Residência','Hotel / lazer','Outros','Privado (sem nome)'];
 const SRC=['Mapa do Vinicius','OpenStreetMap','Comunidade e IA'];
 const SBU='https://imrsfeuuahmcuueybojh.supabase.co',SBK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImltcnNmZXV1YWhtY3V1ZXlib2poIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNjA4NTcsImV4cCI6MjExMjkzNjg1N30.nELOF6M2zNV1ji4r0KUyU6YPcI79I-8D7UwT15569PE';
@@ -375,7 +381,7 @@ const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const $=id=>document.getElementById(id);
 const km=(a,b,c,d)=>{const R=6371,r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return Math.sqrt(x*x+y*y)*R};
 const fk=d=>d<1?Math.round(d*1000)+' m':d.toFixed(d<10?1:0).replace('.',',')+' km';
-const st={q:'',uf:'',s:new Set([0,1,2,3,4]),t:new Set([0,1,2,3,4,5,6,7]),o:new Set([0,1,2]),here:null,rad:0,acc:'all'};
+const st={q:'',uf:'',s:new Set([0,1,2,3,4,5]),esp:0,t:new Set([0,1,2,3,4,5,6,7]),o:new Set([0,1,2]),here:null,rad:0,acc:'all'};
 let items=[],map,cluster,places=[],pinMk=null;
 
 async function getJSON(u,label,opt){
@@ -385,8 +391,8 @@ async function getJSON(u,label,opt){
   return JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()));
 }
 function cssColor(v){const p=document.createElement('i');p.style.color=`var(${v})`;document.body.appendChild(p);const c=getComputedStyle(p).color;p.remove();return c}
-function dom(it){let m=-1,k=4;it.s.forEach((v,i)=>{if(i<4&&v>m&&v>0){m=v;k=i}});return k}
-function surfs(it){const a=[];it.s.forEach((v,i)=>{if(v>0)a.push(i)});return a.length?a:[4]}
+function dom(it){if(!(it.sp&1))return 5;let m=-1,k=4;it.s.forEach((v,i)=>{if(i<4&&v>m&&v>0){m=v;k=i}});return k}
+function surfs(it){const a=[];it.s.forEach((v,i)=>{if(v>0)a.push(i)});return a.length?a:[it.sp&1?4:5]}
 function srcs(it){return it.src===2?[0,1]:it.src===3?[2]:[it.src]}
 
 function popup(it){
@@ -395,12 +401,13 @@ function popup(it){
   const d=st.here?` · ${fk(km(st.here.lat,st.here.lon,it.lat,it.lng))} de você`:'';
   const src=it.src===1?'OpenStreetMap':it.src===2?'Mapa do Vinicius + OpenStreetMap':it.src===3?(it.orig==='ia'?'detectada por IA em imagem de satélite e revisada':'sugestão da comunidade, revisada'):'Mapa do Vinicius';
   const fc=FICHA[rk(it)];const fic=fc?`<div class="ficha">${fc.foto_url&&/^https:\/\//.test(fc.foto_url)?`<img src="${esc(fc.foto_url)}" alt="" loading="lazy">`:''}${fc.aberta_publico===true?'<span><b>Aberta ao público</b></span>':fc.aberta_publico===false?'<span>Só para sócios ou moradores</span>':''}${fc.horarios?`<span><b>Horários:</b> ${esc(fc.horarios)}</span>`:''}${fc.preco_hora?`<span><b>Preço:</b> ${esc(fc.preco_hora)}</span>`:''}${fc.telefone?`<span><b>Telefone:</b> ${esc(fc.telefone)}</span>`:''}${fc.instagram?`<span><a href="https://www.instagram.com/${esc(fc.instagram.replace(/^@/,'').replace(/^https?:\/\/(www\.)?instagram\.com\//,'').replace(/\/$/,''))}/">Instagram ${esc(fc.instagram.startsWith('@')?fc.instagram:'@'+fc.instagram.replace(/^https?:\/\/(www\.)?instagram\.com\//,'').replace(/\/$/,''))}</a></span>`:''}${fc.site&&/^https?:\/\//.test(fc.site)?`<span><a href="${esc(fc.site)}">Site</a></span>`:''}</div>`:'';
-  return `<div class="pp"><h3>${esc(it.name)}${fc&&fc.destaque?'<span class="badge">Parceiro</span>':''}</h3><p>${esc(it.city)}/${it.uf} · ${TY[it.t]}${d}${it.f&1?' · abandonada':''}${it.f&2?' · tem quadra coberta':''}${it.f&4?' · quadra poliesportiva':''}</p><ul>${chips}</ul>${fic}<a href="https://www.google.com/maps/search/?api=1&query=${ll}">Abrir no Google Maps</a><a href="https://www.google.com/maps/dir/?api=1&destination=${ll}">Como chegar</a><a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${ll}">Street View</a><p style="margin:8px 0 0;font-size:12px">Fonte: ${src}</p><button type="button" class="fix" data-fix="${it.id}">Corrigir informação</button></div>`;
+  return `<div class="pp"><h3>${esc(it.name)}${fc&&fc.destaque?'<span class="badge">Parceiro</span>':''}</h3><p>${esc(it.city)}/${it.uf} · ${TY[it.t]}${d}${it.f&1?' · abandonada':''}${it.f&2?' · tem quadra coberta':''}${it.f&4?' · quadra poliesportiva':''}</p><p style="margin:-4px 0 8px;font-weight:600;color:var(--ink)">${esc(espN(it.sp||1))}</p><ul>${chips}</ul>${fic}<a href="https://www.google.com/maps/search/?api=1&query=${ll}">Abrir no Google Maps</a><a href="https://www.google.com/maps/dir/?api=1&destination=${ll}">Como chegar</a><a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${ll}">Street View</a><p style="margin:8px 0 0;font-size:12px">Fonte: ${src}</p><button type="button" class="fix" data-fix="${it.id}">Corrigir informação</button></div>`;
 }
 
 function acesso(it){const fc=FICHA[rk(it)];if(fc&&fc.aberta_publico===true)return 'pub';if(fc&&fc.aberta_publico===false&&it.t===0)return 'pago';return it.t===0?'pub':[1,2,5].includes(it.t)?'pago':[3,4,7].includes(it.t)?'priv':'outro'}
 function pass(it){
   if(st.uf&&it.uf!==st.uf)return false;
+  if(st.esp&&!(it.sp&st.esp))return false;
   if(st.acc!=='all'&&acesso(it)!==st.acc)return false;
   if(!st.t.has(it.t))return false;
   if(!surfs(it).some(i=>st.s.has(i)))return false;
@@ -480,32 +487,34 @@ async function init(){
   map=L.map('map',{zoomSnap:.5,minZoom:4,maxZoom:18}).setView([-15.5,-51],4);
   map.attributionControl.setPrefix(false).addAttribution('Quadras: © colaboradores do OpenStreetMap (ODbL) e mapeamento próprio');
   const cv=L.canvas({padding:.3});map.setMaxBounds([[-40,-80],[10,-25]]);
-  const [mun,data]=await Promise.all([getJSON('cidades.json','cidades'),getJSON('quadras.json','quadras')]);const geo={mun};
+  const [mun,data,areia]=await Promise.all([getJSON('cidades.json','cidades'),getJSON('quadras.json','quadras'),getJSON('areia.json',null,true).catch(()=>null)]);const geo={mun};
   const cities=data.cidades;
   const ruas=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'Mapa © <a href="https://www.openstreetmap.org/copyright">colaboradores do OpenStreetMap</a>'});
   const sat=L.layerGroup([L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagens © Esri'}),L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19})]);
   ruas.addTo(map);L.control.layers({'Mapa':ruas,'Satélite':sat},null,{position:'topright'}).addTo(map);
-  items=data.q.map((r,id)=>{const s=r.slice(2,7);const c=cities[r[0]];const src=r[11];
-    const it={id,city:c[0],uf:c[1],name:r[1]||(src!==1?'Local sem nome':s.reduce((a,b)=>a+b,0)>=3?'Complexo de tênis sem nome':'Quadra de tênis'),s,tot:s.reduce((a,b)=>a+b,0),t:r[7],f:r[8],lat:r[9],lng:r[10],src,d:0};
+  items=data.q.map((r,id)=>{const s=[...r.slice(2,7),0];const c=cities[r[0]];const src=r[11];
+    const it={id,city:c[0],uf:c[1],name:r[1]||(src!==1?'Local sem nome':s.reduce((a,b)=>a+b,0)>=3?'Complexo de tênis sem nome':'Quadra de tênis'),s,tot:s.reduce((a,b)=>a+b,0),t:r[7],f:r[8],lat:r[9],lng:r[10],src,sp:1,d:0};
     it.dm=dom(it);it.key=norm(it.name+' '+it.city);
     it.mk=L.circleMarker([it.lat,it.lng],{renderer:cv,radius:it.tot>=4?9:it.tot>=2?7:6,color:'#fff',weight:2,fillColor:SF[it.dm].c,fillOpacity:1}).bindPopup(()=>popup(it));it.mk._it=it;return it});
+  if(areia)areia.q.forEach(r=>{const c=areia.cidades[r[0]];const s=[0,0,0,0,0,r[2]];const it={id:items.length,city:c[0],uf:c[1],name:r[1]||'Quadra de areia',s,tot:r[2],t:r[4],f:0,lat:r[5],lng:r[6],src:1,sp:r[3],d:0};
+    it.dm=5;it.key=norm(it.name+' '+it.city+' '+espN(it.sp));it.mk=L.circleMarker([it.lat,it.lng],{renderer:cv,radius:it.tot>=4?9:it.tot>=2?7:6,color:'#fff',weight:2,fillColor:SF[5].c,fillOpacity:1}).bindPopup(()=>popup(it));it.mk._it=it;items.push(it)});
 
   cluster=L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:50,disableClusteringAtZoom:15,spiderfyOnMaxZoom:true,chunkedLoading:true,
-    iconCreateFunction:c=>{const ms=c.getAllChildMarkers();const w=[0,0,0,0,0];let n=0;ms.forEach(m=>{const it=m._it;n+=it.tot||1;if(it.tot)it.s.forEach((v,i)=>w[i]+=v);else w[4]+=1});const sz=n<10?34:n<50?42:n<300?52:n<1000?60:68;const T=w.reduce((a,b)=>a+b,0)||1;let acc=0;const st=w.map((v,i)=>{const a=acc;acc+=v/T*360;return `${SF[i].c} ${a.toFixed(1)}deg ${acc.toFixed(1)}deg`}).join(',');return L.divIcon({className:'',html:`<div class="cl" style="width:${sz}px;height:${sz}px;background:conic-gradient(${st})"><span>${n.toLocaleString('pt-BR')}</span></div>`,iconSize:[sz,sz]})}}).addTo(map);
+    iconCreateFunction:c=>{const ms=c.getAllChildMarkers();const w=[0,0,0,0,0,0];let n=0;ms.forEach(m=>{const it=m._it;n+=it.tot||1;if(it.tot)it.s.forEach((v,i)=>w[i]+=v);else w[it.dm===5?5:4]+=1});const sz=n<10?34:n<50?42:n<300?52:n<1000?60:68;const T=w.reduce((a,b)=>a+b,0)||1;let acc=0;const st=w.map((v,i)=>{const a=acc;acc+=v/T*360;return `${SF[i].c} ${a.toFixed(1)}deg ${acc.toFixed(1)}deg`}).join(',');return L.divIcon({className:'',html:`<div class="cl" style="width:${sz}px;height:${sz}px;background:conic-gradient(${st})"><span>${n.toLocaleString('pt-BR')}</span></div>`,iconSize:[sz,sz]})}}).addTo(map);
 
   const tmo=ms=>new Promise(r=>setTimeout(()=>r(null),ms));
   const [ex,fi]=await Promise.all([Promise.race([sbf('/rest/v1/rpc/quadras_extras',{method:'POST',body:'{}'}).then(r=>r.ok?r.json():null).catch(()=>null),tmo(5000)]),Promise.race([sbf('/rest/v1/fichas?select=*').then(r=>r.ok?r.json():null).catch(()=>null),tmo(5000)])]);
   if(Array.isArray(fi))fi.forEach(f=>FICHA[f.local_ref]=f);
   if(Array.isArray(ex))ex.forEach(x=>{let nb=null,bd=1e9;for(const i of items){const dd=Math.abs(i.lat-x.lat)+Math.abs(i.lng-x.lon);if(dd<bd){bd=dd;nb=i}}
     const s=[x.saibro||0,x.rapida||0,x.sintetica||0,x.grama||0,0];if(!s.some(v=>v))s[4]=1;
-    const it={id:items.length,city:nb?nb.city:'',uf:nb?nb.uf:'',name:x.nome||'Quadra de tênis',s,tot:s.slice(0,4).reduce((a,b)=>a+b,0),t:x.tipo_local??6,f:0,lat:x.lat,lng:x.lon,src:3,orig:x.origem,d:0};
+    const it={id:items.length,city:nb?nb.city:'',uf:nb?nb.uf:'',name:x.nome||'Quadra de tênis',s,tot:s.slice(0,4).reduce((a,b)=>a+b,0),t:x.tipo_local??6,f:0,sp:1,lat:x.lat,lng:x.lon,src:3,orig:x.origem,d:0};
     it.dm=dom(it);it.key=norm(it.name+' '+it.city);it.mk=L.circleMarker([it.lat,it.lng],{renderer:cv,radius:it.tot>=4?9:it.tot>=2?7:6,color:'#fff',weight:2,fillColor:SF[it.dm].c,fillOpacity:1}).bindPopup(()=>popup(it));it.mk._it=it;items.push(it)});
   const ufs=[...new Set(items.map(i=>i.uf))].sort((a,b)=>(UFN[a]||a).localeCompare(UFN[b]||b,'pt'));
   $('uf').insertAdjacentHTML('beforeend',ufs.map(u=>`<option value="${u}">${esc(UFN[u]||u)}</option>`).join(''));
   chips($('fs'),SF,st.s,true);chips($('ft'),TY,st.t,false);chips($('fo'),SRC,st.o,false);
   let tm;$('q').addEventListener('input',e=>{clearTimeout(tm);tm=setTimeout(()=>{st.q=norm(e.target.value.trim());render(!!st.q&&!st.here)},200)});
   $('uf').addEventListener('change',e=>{st.uf=e.target.value;render(!st.here)});
-  $('reset').addEventListener('click',()=>{st.q='';st.uf='';st.acc='all';document.querySelectorAll('#acc button').forEach(b=>b.setAttribute('aria-checked',b.dataset.a==='all'));$('q').value='';$('uf').value='';[0,1,2,3,4].forEach(i=>st.s.add(i));TY.forEach((_,i)=>st.t.add(i));[0,1,2].forEach(i=>st.o.add(i));document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed','true'));render(!!st.here);if(!st.here)map.setView([-15.5,-51],4)});
+  $('reset').addEventListener('click',()=>{st.q='';st.uf='';st.acc='all';document.querySelectorAll('#acc button').forEach(b=>b.setAttribute('aria-checked',b.dataset.a==='all'));$('q').value='';$('uf').value='';[0,1,2,3,4,5].forEach(i=>st.s.add(i));st.esp=0;document.querySelectorAll('#esp button').forEach(b=>b.setAttribute('aria-checked',b.dataset.k==='0'));TY.forEach((_,i)=>st.t.add(i));[0,1,2].forEach(i=>st.o.add(i));document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed','true'));render(!!st.here);if(!st.here)map.setView([-15.5,-51],4)});
   $('list').addEventListener('click',e=>{const b=e.target.closest('.it');if(!b)return;const it=items[+b.dataset.id];
     if(innerWidth<=860)$('map').scrollIntoView({behavior:'smooth'});
     cluster.zoomToShowLayer(it.mk,()=>it.mk.openPopup())});
@@ -518,6 +527,7 @@ async function init(){
   const totQ=items.reduce((a,i)=>a+i.tot,0);$('score').innerHTML=`<b>${totQ.toLocaleString('pt-BR')} quadras</b>em ${new Set(items.map(i=>i.city+i.uf)).size.toLocaleString('pt-BR')} cidades dos ${new Set(items.map(i=>i.uf)).size} estados`;
   const ac={all:items.length,pub:0,pago:0,priv:0};items.forEach(i=>{const a=acesso(i);if(a in ac)ac[a]++});
   document.querySelectorAll('#acc button').forEach(b=>b.insertAdjacentHTML('beforeend',`<small>${ac[b.dataset.a].toLocaleString('pt-BR')}</small>`));
+  $('esp').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.esp=+b.dataset.k;document.querySelectorAll('#esp button').forEach(x=>x.setAttribute('aria-checked',x===b));render(!st.here&&st.esp!==0)});
   $('acc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.acc=b.dataset.a;document.querySelectorAll('#acc button').forEach(x=>x.setAttribute('aria-checked',x===b));render(!st.here&&st.acc!=='all')});
   stats();render(false);
   $('loading').remove();
@@ -567,7 +577,7 @@ async function init(){
         const r=await sbf('/rest/v1/rpc/admin_adicionar',{method:'POST',body:JSON.stringify({p_key:key,p_nome:body.nome,p_cidade:body.cidade,p_uf:body.uf,p_lat:body.lat,p_lon:body.lon,p_saibro:body.saibro,p_rapida:body.rapida,p_sintetica:body.sintetica,p_grama:body.grama,p_tipo_local:body.tipo_local,p_mensagem:body.mensagem})});
         if(!r.ok)throw new Error((await r.text()).includes('codigo invalido')?'Código de administrador inválido. Entre de novo pelo painel.':'Não foi possível salvar agora. Tente de novo.');
         const s=[body.saibro,body.rapida,body.sintetica,body.grama,0];if(!s.some(v=>v))s[4]=1;
-        const it={id:items.length,city:body.cidade,uf:body.uf,name:body.nome,s,tot:s.slice(0,4).reduce((a,b)=>a+b,0),t:body.tipo_local,f:0,lat:body.lat,lng:body.lon,src:3,orig:'comunidade',d:0};
+        const it={id:items.length,city:body.cidade,uf:body.uf,name:body.nome,s,tot:s.slice(0,4).reduce((a,b)=>a+b,0),t:body.tipo_local,f:0,sp:1,lat:body.lat,lng:body.lon,src:3,orig:'comunidade',d:0};
         it.dm=dom(it);it.key=norm(it.name+' '+it.city);it.mk=L.circleMarker([it.lat,it.lng],{renderer:cv,radius:it.tot>=4?9:it.tot>=2?7:6,color:'#fff',weight:2,fillColor:SF[it.dm].c,fillOpacity:1}).bindPopup(()=>popup(it));it.mk._it=it;items.push(it);
         $('fmmsg').textContent='Quadra adicionada ao mapa.';render(false);setTimeout(()=>{fm.close();cluster.zoomToShowLayer(it.mk,()=>it.mk.openPopup())},900)}
       catch(err){$('fmmsg').textContent=err.message;$('fms').disabled=false}return}
